@@ -79,3 +79,14 @@
 
 ### 待做（下一階段）
 - README（中英）、`tools/shots.py` 截圖、CREDITS.md 列出 13 個 SVG。
+
+## 階段 2c：README（中英）與 CREDITS.md — ✅ 完成（2026-12-06）
+
+- 新增 `README.md`：中文在前、English 在後，兩段內容對等。章節：簡介／原創聲明（概括描述，不列任何被禁名稱）／功能／隱私（localStorage `bsm.`、不在公用裝置輸入金鑰、無追蹤、無遠端資源、CSP）／如何使用（`python3 -m http.server 8000` 或直接開 `index.html`；寫「可部署於 GitHub Pages」，未宣稱已公開）／開發與測試（`npm test`、Node ≥ 18、無相依、不連外）／授權（MIT, © 2026 sikmar0331 → LICENSE、CREDITS.md）。中文段附主要檔案表。
+- README 的按鈕名、選項名、配角例子都對照 `js/i18n.js`、`listOptions()`、`js/story-data.js` 的實際字串。
+- README 不含 `http(s)://` 網址（scan 測試只允許 README/CREDITS 中的 GitHub 連結），本機網址寫成 `localhost:8000`。
+- `CREDITS.md`：新增「自繪插圖」表，13 列，與 `assets/` 實際檔名逐一比對一致；保留「沒有第三方素材」聲明與故事素材 / UI 字串列項；未新增任何來源網址。
+- 未改 js / css / html。
+
+### 待做
+- `tools/shots.py` 截圖（本階段依指示未做）。
