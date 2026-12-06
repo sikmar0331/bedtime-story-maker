@@ -1,10 +1,689 @@
 /*
- * UI 綁定 — 階段 2a 暫存 stub。
- * 完整綁定（表單、朗讀、收藏、AI、語言切換）於下一階段實作；
- * id / class 約定見 NOTES.md「階段 2a」。
+ * UI 綁定 — UI bindings (classic script).
+ * 依賴全域：BSMStory、BSMStoryData、BSMI18n、BSMStorage、BSMSpeech、BSMAI。
+ *
+ * 安全：故事、名字、收藏、AI 回傳等內容一律用 textContent / createElement 放進 DOM，
+ * 本檔不使用任何會解析 HTML 字串的 DOM API。圖片路徑只用 listOptions() 內的 id 組成。
+ *
+ * Node（測試）環境下只匯出純函式 helpers，不會碰 DOM。
  */
-(function () {
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.BSMApp = api;
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', api.start);
+      else api.start();
+    }
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  if (typeof document === 'undefined') return;
-  document.documentElement.lang = 'zh-Hant-TW';
-})();
+
+  // ---------------------------------------------------------------
+  // 純函式（可在 node:test 測試）
+  // ---------------------------------------------------------------
+
+  // 從網址 hash / query 讀出可重現的故事參數。
+  // 格式：#seed=123&type=robot&place=space&moral=sharing&length=long&lang=en（也接受 ?seed=）
+  // 只接受 options 中存在的 id；名字不放網址（個資）。
+  function parseShareParams(hash, search, options) {
+    var src = '';
+    var h = String(hash || '').replace(/^#/, '');
+    if (/(^|&)seed=/.test(h)) src = h;
+    else {
+      var q = String(search || '').replace(/^\?/, '');
+      if (/(^|&)seed=/.test(q)) src = q;
+    }
+    if (!src) return null;
+    var map = {};
+    src.split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i <= 0) return;
+      var k = kv.slice(0, i);
+      var v;
+      try { v = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { v = ''; }
+      map[k] = v;
+    });
+    if (!/^\d{1,10}$/.test(map.seed || '')) return null;
+    var seed = Number(map.seed);
+    if (seed > 4294967295) return null;
+    var out = { seed: seed };
+    function ok(group, v) {
+      return !!(options && options[group] && options[group].some(function (o) { return o.id === v; }));
+    }
+    if (ok('types', map.type)) out.type = map.type;
+    if (ok('places', map.place)) out.place = map.place;
+    if (ok('morals', map.moral)) out.moral = map.moral;
+    if (ok('lengths', map.length)) out.length = map.length;
+    if (map.lang === 'zh-TW' || map.lang === 'en') out.lang = map.lang;
+    return out;
+  }
+
+  function buildShareHash(p) {
+    var parts = ['seed=' + (Number(p.seed) >>> 0)];
+    ['type', 'place', 'moral', 'length', 'lang'].forEach(function (k) {
+      if (p[k]) parts.push(k + '=' + encodeURIComponent(p[k]));
+    });
+    return '#' + parts.join('&');
+  }
+
+  // 朗讀佇列（句子索引）→ 段落索引。items[0] 是標題。
+  // splitFn 必須和 speaker 用的分句一致；總數不合時回傳 null（不做高亮）。
+  function sentenceToItemMap(items, splitFn, totalExpected) {
+    var map = [];
+    items.forEach(function (text, idx) {
+      var n = splitFn(text).length;
+      for (var i = 0; i < n; i++) map.push(idx);
+    });
+    if (typeof totalExpected === 'number' && map.length !== totalExpected) return null;
+    return map;
+  }
+
+  // 收尾要變淡的段落數
+  function sleepyCount(n) {
+    if (n >= 8) return 2;
+    if (n >= 3) return 1;
+    return 0;
+  }
+
+  // ---------------------------------------------------------------
+  // 瀏覽器 UI
+  // ---------------------------------------------------------------
+  function start() {
+    try {
+      run();
+    } catch (err) {
+      showFatal();
+      if (typeof console !== 'undefined' && console.error) console.error(err);
+    }
+  }
+
+  function showFatal() {
+    try {
+      var el = document.getElementById('status');
+      var msg = (typeof BSMI18n !== 'undefined' && BSMI18n.t) ? BSMI18n.t('app.loadError')
+        : '頁面有部分檔案沒有載入成功，請重新整理再試一次。 / Some files of this page did not load. Please reload and try again.';
+      if (el) el.textContent = msg;
+      var gen = document.getElementById('btn-generate');
+      if (gen) gen.disabled = true;
+    } catch (e) { /* nothing more we can do */ }
+  }
+
+  function run() {
+    var g = typeof window !== 'undefined' ? window : self;
+    var Story = g.BSMStory, I18n = g.BSMI18n, Storage = g.BSMStorage, Speech = g.BSMSpeech, AI = g.BSMAI;
+    if (!Story || !g.BSMStoryData || !I18n || !Storage || !Speech || !AI) { showFatal(); return; }
+
+    function $(id) { return document.getElementById(id); }
+    var el = {
+      uiLang: $('ui-lang'), storyLang: $('story-lang'),
+      form: $('story-form'), name: $('hero-name'), nameHint: $('hero-name-hint'),
+      type: $('hero-type'), place: $('place'), moral: $('moral'), length: $('length'),
+      generate: $('btn-generate'), again: $('btn-again'), favorite: $('btn-favorite'),
+      play: $('btn-play'), pause: $('btn-pause'), resume: $('btn-resume'), stop: $('btn-stop'),
+      panel: $('story-panel'), title: $('story-title'), body: $('story-body'), seed: $('story-seed'),
+      artPlace: $('story-art-place'), artHero: $('story-art-hero'),
+      rate: $('speech-rate'), rateValue: $('speech-rate-value'), rateLabel: $('speech-rate-label'),
+      unsupported: $('speech-unsupported'),
+      favEmpty: $('fav-empty'), favList: $('fav-list'), clearFavs: $('btn-clear-favs'),
+      aiEnable: $('ai-enable'), aiKey: $('ai-key'), aiModel: $('ai-model'),
+      aiWrite: $('btn-ai-write'), clearKey: $('btn-clear-key'),
+      status: $('status')
+    };
+
+    var OPTIONS = Story.listOptions();
+    var store = Storage.createStore();
+    var settings = store.getSettings();
+
+    var state = {
+      story: null,      // 目前顯示的故事 {title, paragraphs, seed, lang, params, source}
+      readMap: null,    // 朗讀句子 → 段落
+      aiBusy: false,
+      speechState: 'idle'
+    };
+
+    // ---------- 小工具 ----------
+    function t(key, vars) { return I18n.t(key, vars); }
+    function setText(id, key, vars) { var n = $(id); if (n) n.textContent = t(key, vars); }
+    function setStatus(msg) { if (el.status) el.status.textContent = msg || ''; }
+    function validId(group, v) {
+      var list = OPTIONS[group];
+      for (var i = 0; i < list.length; i++) if (list[i].id === v) return v;
+      return list[0].id;
+    }
+    function labelOf(group, id, lang) {
+      var list = OPTIONS[group];
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].label[lang] || list[i].label['zh-TW'];
+      return '';
+    }
+    function uiLang() { return I18n.getLang(); }
+    function effectiveStoryLang() {
+      var v = el.storyLang.value;
+      return v === 'en' || v === 'zh-TW' ? v : uiLang();
+    }
+
+    // 重填 select（保留目前選擇）
+    function fillSelect(select, items, lang) {
+      var keep = select.value;
+      while (select.firstChild) select.removeChild(select.firstChild);
+      items.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.id;
+        o.textContent = it.label[lang] || it.label['zh-TW'];
+        select.appendChild(o);
+      });
+      select.value = validId(groupOf(select), keep);
+    }
+    function groupOf(select) {
+      return select === el.type ? 'types' : select === el.place ? 'places' : select === el.moral ? 'morals' : 'lengths';
+    }
+    function fillOptions() {
+      var L = uiLang();
+      fillSelect(el.type, OPTIONS.types, L);
+      fillSelect(el.place, OPTIONS.places, L);
+      fillSelect(el.moral, OPTIONS.morals, L);
+      fillSelect(el.length, OPTIONS.lengths, L);
+      // 故事語言：跟隨介面 / 繁中 / 英文
+      var keep = el.storyLang.value;
+      while (el.storyLang.firstChild) el.storyLang.removeChild(el.storyLang.firstChild);
+      [['', 'lang.followUi'], ['zh-TW', 'lang.zh'], ['en', 'lang.en']].forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p[0];
+        o.textContent = t(p[1]);
+        el.storyLang.appendChild(o);
+      });
+      el.storyLang.value = keep === 'zh-TW' || keep === 'en' ? keep : '';
+    }
+
+    // 靜態介面字
+    function applyStaticText() {
+      document.documentElement.lang = I18n.htmlLang();
+      document.title = t('app.title');
+      setText('skip-link', 'skip');
+      setText('app-title', 'app.title');
+      setText('app-tagline', 'app.tagline');
+      setText('ui-lang-label', 'lang.ui');
+      setText('form-heading', 'form.heading');
+      setText('hero-name-label', 'form.name');
+      el.name.setAttribute('placeholder', t('form.namePlaceholder'));
+      updateNameHint();
+      setText('hero-type-label', 'form.type');
+      setText('place-label', 'form.place');
+      setText('moral-label', 'form.moral');
+      setText('length-label', 'form.length');
+      setText('story-lang-label', 'lang.story');
+      setText('btn-generate', 'btn.generate');
+      setText('btn-again', 'btn.again');
+      setText('btn-favorite', 'btn.favorite');
+      setText('btn-play', 'btn.play');
+      setText('btn-pause', 'btn.pause');
+      setText('btn-resume', 'btn.resume');
+      setText('btn-stop', 'btn.stop');
+      // 語速 label 內含 <output>，保留該節點
+      if (el.rateLabel) {
+        while (el.rateLabel.firstChild) el.rateLabel.removeChild(el.rateLabel.firstChild);
+        el.rateLabel.appendChild(document.createTextNode(t('speech.rate') + ' '));
+        if (el.rateValue) el.rateLabel.appendChild(el.rateValue);
+      }
+      setText('speech-unsupported', 'speech.unsupported');
+      setText('fav-heading', 'fav.title');
+      setText('fav-empty', 'fav.empty');
+      setText('btn-clear-favs', 'btn.clearAll');
+      setText('ai-summary', 'ai.summary');
+      setText('ai-risk', 'ai.risk');
+      setText('ai-enable-label', 'ai.enable');
+      setText('ai-key-label', 'ai.key');
+      setText('ai-model-label', 'ai.model');
+      setText('btn-ai-write', 'btn.aiWrite');
+      setText('btn-clear-key', 'btn.clearKey');
+      setText('footer-license', 'footer.license');
+      setText('footer-original', 'footer.original');
+    }
+
+    function updateNameHint() {
+      var def = effectiveStoryLang() === 'en' ? 'Mia' : '小明';
+      el.nameHint.textContent = t('form.nameHint', { default: def });
+    }
+
+    // ---------- 表單參數 ----------
+    function readForm() {
+      return {
+        name: el.name.value,
+        type: validId('types', el.type.value),
+        place: validId('places', el.place.value),
+        moral: validId('morals', el.moral.value),
+        length: validId('lengths', el.length.value),
+        lang: effectiveStoryLang()
+      };
+    }
+
+    function restoreParams(p) {
+      if (!p) return;
+      if (typeof p.name === 'string') el.name.value = p.name;
+      if (p.type) el.type.value = validId('types', p.type);
+      if (p.place) el.place.value = validId('places', p.place);
+      if (p.moral) el.moral.value = validId('morals', p.moral);
+      if (p.length) el.length.value = validId('lengths', p.length);
+    }
+
+    function saveLastParams(p) {
+      settings = store.saveSettings({
+        lastParams: { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length }
+      });
+    }
+
+    // ---------- 故事顯示 ----------
+    function renderPlaceholder() {
+      el.title.textContent = t('story.placeholderTitle');
+      while (el.body.firstChild) el.body.removeChild(el.body.firstChild);
+      var p = document.createElement('p');
+      p.className = 'story-placeholder';
+      p.textContent = t('story.placeholderBody');
+      el.body.appendChild(p);
+      el.seed.textContent = '';
+      setArt(readForm());
+    }
+
+    function setArt(params) {
+      var place = validId('places', params && params.place);
+      var type = validId('types', params && params.type);
+      el.artPlace.setAttribute('src', 'assets/place-' + place + '.svg');
+      el.artHero.setAttribute('src', 'assets/hero-' + type + '.svg');
+      var L = uiLang();
+      el.artPlace.setAttribute('alt', t('story.artPlace', { place: labelOf('places', place, L) }));
+      var name = params && params.displayName ? params.displayName : '';
+      el.artHero.setAttribute('alt', name ? t('story.artHero', { name: name, type: labelOf('types', type, L) }) : labelOf('types', type, L));
+    }
+
+    function renderSeedLine() {
+      var s = state.story;
+      if (!s) { el.seed.textContent = ''; return; }
+      if (s.source === 'ai') el.seed.textContent = t('story.aiSource');
+      else el.seed.textContent = t('story.seed', { seed: s.seed });
+    }
+
+    // story: {title, paragraphs, seed, lang, params, source}
+    function showStory(story) {
+      stopSpeech();
+      state.story = story;
+      state.readMap = null;
+      el.title.textContent = story.title || t('fav.untitled');
+      el.title.setAttribute('lang', I18n.htmlLang(story.lang));
+      el.body.setAttribute('lang', I18n.htmlLang(story.lang));
+      while (el.body.firstChild) el.body.removeChild(el.body.firstChild);
+      var n = story.paragraphs.length;
+      var sleepy = sleepyCount(n);
+      story.paragraphs.forEach(function (text, i) {
+        var p = document.createElement('p');
+        p.textContent = text;
+        if (i >= n - sleepy) p.className = 'is-sleepy';
+        el.body.appendChild(p);
+      });
+      renderSeedLine();
+      setArt(story.params);
+      el.again.disabled = false;
+      el.favorite.disabled = false;
+      updateSpeechButtons();
+    }
+
+    function generate(seed, quiet) {
+      var p = readForm();
+      var story = Story.generateStory({
+        name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length,
+        lang: p.lang, seed: seed == null ? Story.randomSeed() : seed
+      });
+      var params = { name: p.name, type: story.meta.type, place: story.meta.place, moral: story.meta.moral, length: story.meta.length, displayName: story.meta.name };
+      showStory({
+        title: story.title, paragraphs: story.paragraphs, seed: story.seed,
+        lang: story.meta.lang, params: params, source: 'local'
+      });
+      saveLastParams(p);
+      updateHash({ seed: story.seed, type: params.type, place: params.place, moral: params.moral, length: params.length, lang: story.meta.lang });
+      if (quiet) return;
+      setStatus(t('status.generated'));
+      try { el.panel.focus(); } catch (e) { /* ignore */ }
+    }
+
+    function updateHash(p) {
+      try {
+        if (g.history && typeof g.history.replaceState === 'function') {
+          // hash 優先於 ?seed=，所以 query 保持原樣即可
+          g.history.replaceState(null, '', g.location.pathname + g.location.search + buildShareHash(p));
+        }
+      } catch (e) { /* file:// 等環境可能不允許，忽略 */ }
+    }
+
+    // ---------- 朗讀 ----------
+    var speaker = Speech.createSpeaker({
+      onStateChange: onSpeechState,
+      onProgress: onSpeechProgress,
+      onError: function () { setStatus(t('speech.error')); }
+    });
+
+    function clearReading() {
+      var nodes = el.body.querySelectorAll('.is-reading');
+      for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('is-reading');
+    }
+
+    function onSpeechState(s, reason) {
+      state.speechState = s;
+      var playing = s === 'playing';
+      el.panel.classList.toggle('is-playing', playing || s === 'paused');
+      document.body.classList.toggle('is-playing', playing);
+      if (s === 'playing') setStatus(t('status.playing'));
+      else if (s === 'paused') setStatus(t('status.paused'));
+      else {
+        clearReading();
+        if (reason === 'ended') setStatus(t('status.ended'));
+        else if (reason === 'error') setStatus(t('speech.error'));
+        else if (reason === 'stopped') setStatus(t('status.stopped'));
+      }
+      updateSpeechButtons();
+    }
+
+    function onSpeechProgress(index) {
+      clearReading();
+      if (!state.readMap) return;
+      var item = state.readMap[index];
+      if (item == null || item === 0) return; // 0 = 標題
+      var p = el.body.children[item - 1];
+      if (p) p.classList.add('is-reading');
+    }
+
+    function updateSpeechButtons() {
+      var ok = speaker.supported;
+      var s = state.speechState;
+      el.play.disabled = !ok || !state.story || s === 'playing';
+      el.pause.disabled = !ok || s !== 'playing';
+      el.resume.disabled = !ok || s !== 'paused';
+      el.stop.disabled = !ok || s === 'idle';
+    }
+
+    function stopSpeech() {
+      if (speaker.supported && state.speechState !== 'idle') speaker.stop();
+    }
+
+    function playStory() {
+      if (!state.story || !speaker.supported) return;
+      // 索引 0 = 標題（空字串不會產生句子），之後依序是各段落
+      var items = [state.story.title || ''].concat(state.story.paragraphs);
+      var res = speaker.play(items, { lang: state.story.lang, rate: Speech.clampRate(el.rate.value) });
+      if (!res || !res.ok) return;
+      state.readMap = sentenceToItemMap(items, Speech.splitSentences, res.chunks);
+      if (!res.voiceFound) {
+        var langName = t(state.story.lang === 'en' ? 'lang.en' : 'lang.zh');
+        setStatus(t('status.playing') + ' — ' + t('speech.noVoice', { lang: langName }));
+      }
+    }
+
+    function setRateDisplay(r) {
+      if (el.rateValue) el.rateValue.textContent = Number(r).toFixed(2);
+    }
+
+    // ---------- 收藏 ----------
+    function formatDate(ms) {
+      try {
+        return new Date(ms).toLocaleDateString(I18n.htmlLang(), { year: 'numeric', month: 'short', day: 'numeric' });
+      } catch (e) {
+        var d = new Date(ms);
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      }
+    }
+
+    function renderFavorites() {
+      var list = store.getFavorites();
+      while (el.favList.firstChild) el.favList.removeChild(el.favList.firstChild);
+      el.favEmpty.hidden = list.length > 0;
+      el.favList.hidden = list.length === 0;
+      el.clearFavs.disabled = list.length === 0;
+      var L = uiLang();
+      list.forEach(function (fav) {
+        var title = fav.title || t('fav.untitled');
+        var li = document.createElement('li');
+        li.className = 'fav-item';
+
+        var info = document.createElement('div');
+        info.className = 'fav-item__info';
+        var tt = document.createElement('p');
+        tt.className = 'fav-item__title';
+        tt.textContent = title;
+        tt.setAttribute('lang', I18n.htmlLang(fav.lang));
+        var meta = document.createElement('p');
+        meta.className = 'fav-item__meta';
+        var details = [
+          t(fav.lang === 'en' ? 'lang.en' : 'lang.zh'),
+          labelOf('types', fav.params.type, L),
+          labelOf('places', fav.params.place, L),
+          labelOf('morals', fav.params.moral, L)
+        ].filter(Boolean);
+        if (fav.source === 'ai') details.push(t('fav.ai'));
+        meta.textContent = t('fav.meta', { date: formatDate(fav.createdAt), details: details.join(' · ') });
+        info.appendChild(tt);
+        info.appendChild(meta);
+
+        var actions = document.createElement('div');
+        actions.className = 'fav-item__actions';
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'btn btn--secondary btn--small';
+        open.textContent = t('btn.open');
+        open.setAttribute('aria-label', t('fav.openLabel', { title: title }));
+        open.addEventListener('click', function () { openFavorite(fav.id); });
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn--danger btn--small';
+        del.textContent = t('btn.delete');
+        del.setAttribute('aria-label', t('fav.deleteLabel', { title: title }));
+        del.addEventListener('click', function () { deleteFavorite(fav.id, title); });
+        actions.appendChild(open);
+        actions.appendChild(del);
+
+        li.appendChild(info);
+        li.appendChild(actions);
+        el.favList.appendChild(li);
+      });
+    }
+
+    function openFavorite(id) {
+      var fav = store.getFavorite(id);
+      if (!fav) { renderFavorites(); return; }
+      var p = fav.params || {};
+      showStory({
+        title: fav.title, paragraphs: fav.paragraphs, seed: fav.seed, lang: fav.lang, source: fav.source,
+        params: { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length, displayName: Story.cleanName(p.name, fav.lang) }
+      });
+      setStatus(t('status.opened'));
+      try { el.panel.focus(); } catch (e) { /* ignore */ }
+    }
+
+    function deleteFavorite(id, title) {
+      if (typeof g.confirm === 'function' && !g.confirm(t('fav.confirmDelete', { title: title }))) return;
+      store.removeFavorite(id);
+      renderFavorites();
+      setStatus(t('status.deleted'));
+    }
+
+    // ---------- AI ----------
+    function updateAIButton() {
+      el.aiWrite.disabled = state.aiBusy || !el.aiEnable.checked || !el.aiKey.value.trim();
+    }
+    function saveAIFromForm() {
+      store.saveAISettings({ enabled: el.aiEnable.checked, apiKey: el.aiKey.value, model: el.aiModel.value });
+      updateAIButton();
+    }
+
+    function aiWrite() {
+      if (state.aiBusy) return;
+      saveAIFromForm();
+      var ai = store.getAISettings();
+      // 關閉或沒有金鑰時，UI 不呼叫 requestStory
+      if (!ai.enabled || !ai.apiKey) { updateAIButton(); return; }
+      var p = readForm();
+      state.aiBusy = true;
+      updateAIButton();
+      el.panel.setAttribute('aria-busy', 'true');
+      setStatus(t('ai.loading'));
+      var settingsForRequest = { enabled: true, apiKey: ai.apiKey, model: ai.model || AI.DEFAULT_MODEL };
+      Promise.resolve()
+        .then(function () {
+          return AI.requestStory({ settings: settingsForRequest, params: { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length, lang: p.lang } });
+        })
+        .then(function (res) {
+          if (res && res.ok && Array.isArray(res.paragraphs) && res.paragraphs.length) {
+            showStory({
+              title: res.title, paragraphs: res.paragraphs, seed: 0, lang: res.lang || p.lang, source: 'ai',
+              params: { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length, displayName: Story.cleanName(p.name, p.lang) }
+            });
+            saveLastParams(p);
+            setStatus(t('status.aiDone'));
+            try { el.panel.focus(); } catch (e) { /* ignore */ }
+          } else {
+            var code = res && typeof res.error === 'string' && I18n.has('ai.error.' + res.error) ? res.error : 'bad-response';
+            setStatus(t('ai.error.' + code, { status: res && typeof res.status === 'number' ? res.status : '' }));
+          }
+        }, function () {
+          setStatus(t('ai.error.network'));
+        })
+        .then(function () {
+          state.aiBusy = false;
+          el.panel.removeAttribute('aria-busy');
+          updateAIButton();
+        });
+    }
+
+    // ---------- 語言 ----------
+    function applyUiLang(lang) {
+      I18n.setLang(lang);
+      el.uiLang.value = I18n.getLang();
+      fillOptions();
+      applyStaticText();
+      renderFavorites();
+      if (state.story) {
+        renderSeedLine();
+        setArt(state.story.params);
+      } else {
+        renderPlaceholder();
+      }
+    }
+
+    // ---------- 啟動 ----------
+    I18n.setLang(settings.uiLang);
+    el.uiLang.value = I18n.getLang();
+    el.storyLang.value = settings.storyLang || '';
+    fillOptions();
+    el.storyLang.value = settings.storyLang || '';
+    restoreParams(settings.lastParams);
+    applyStaticText();
+
+    el.rate.value = String(settings.rate);
+    speaker.setRate(settings.rate);
+    setRateDisplay(settings.rate);
+
+    el.unsupported.hidden = speaker.supported;
+    if (speaker.supported) {
+      speaker.getVoices(); // 部分瀏覽器第一次呼叫才開始載入 voice 清單
+    }
+    updateSpeechButtons();
+
+    var aiSettings = store.getAISettings();
+    el.aiEnable.checked = aiSettings.enabled === true;
+    el.aiKey.value = aiSettings.apiKey || '';
+    el.aiModel.value = aiSettings.model || AI.DEFAULT_MODEL;
+    updateAIButton();
+
+    renderFavorites();
+    el.again.disabled = true;
+    el.favorite.disabled = true;
+
+    var shared = parseShareParams(g.location && g.location.hash, g.location && g.location.search, OPTIONS);
+    if (shared) {
+      if (shared.type) el.type.value = shared.type;
+      if (shared.place) el.place.value = shared.place;
+      if (shared.moral) el.moral.value = shared.moral;
+      if (shared.length) el.length.value = shared.length;
+      if (shared.lang && shared.lang !== uiLang()) el.storyLang.value = shared.lang;
+      updateNameHint();
+      generate(shared.seed, true);
+    } else {
+      renderPlaceholder();
+    }
+
+    // ---------- 事件 ----------
+    el.form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      generate();
+    });
+    el.again.addEventListener('click', function () { generate(); });
+
+    el.favorite.addEventListener('click', function () {
+      var s = state.story;
+      if (!s) return;
+      var p = s.params || {};
+      var fav = store.addFavorite(
+        { title: s.title, paragraphs: s.paragraphs, seed: s.seed, lang: s.lang, source: s.source, meta: { lang: s.lang } },
+        { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length }
+      );
+      setStatus(t(fav ? 'status.saved' : 'status.saveFailed'));
+      renderFavorites();
+    });
+
+    el.clearFavs.addEventListener('click', function () {
+      if (typeof g.confirm === 'function' && !g.confirm(t('fav.confirmClear'))) return;
+      store.clearFavorites();
+      renderFavorites();
+      setStatus(t('status.cleared'));
+    });
+
+    el.play.addEventListener('click', playStory);
+    el.pause.addEventListener('click', function () { speaker.pause(); });
+    el.resume.addEventListener('click', function () { speaker.resume(); });
+    el.stop.addEventListener('click', function () { speaker.stop(); });
+
+    el.rate.addEventListener('input', function () {
+      var r = Speech.clampRate(el.rate.value);
+      speaker.setRate(r);
+      setRateDisplay(r);
+    });
+    el.rate.addEventListener('change', function () {
+      settings = store.saveSettings({ rate: Speech.clampRate(el.rate.value) });
+    });
+
+    el.uiLang.addEventListener('change', function () {
+      settings = store.saveSettings({ uiLang: el.uiLang.value });
+      applyUiLang(settings.uiLang);
+    });
+    el.storyLang.addEventListener('change', function () {
+      var v = el.storyLang.value;
+      settings = store.saveSettings({ storyLang: v === 'zh-TW' || v === 'en' ? v : null });
+      updateNameHint();
+    });
+
+    [el.type, el.place].forEach(function (s) {
+      s.addEventListener('change', function () { if (!state.story) setArt(readForm()); });
+    });
+
+    el.aiEnable.addEventListener('change', saveAIFromForm);
+    el.aiKey.addEventListener('input', saveAIFromForm);
+    el.aiModel.addEventListener('change', saveAIFromForm);
+    el.aiWrite.addEventListener('click', aiWrite);
+    el.clearKey.addEventListener('click', function () {
+      store.clearAIKey();
+      el.aiKey.value = '';
+      updateAIButton();
+      setStatus(t('status.keyCleared'));
+    });
+
+    // 離開頁面時停止朗讀（有些瀏覽器換頁後仍會繼續念）
+    g.addEventListener('pagehide', function () { stopSpeech(); });
+  }
+
+  return {
+    start: start,
+    parseShareParams: parseShareParams,
+    buildShareHash: buildShareHash,
+    sentenceToItemMap: sentenceToItemMap,
+    sleepyCount: sleepyCount
+  };
+});

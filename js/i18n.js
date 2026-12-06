@@ -1,7 +1,6 @@
 /*
  * 介面字串（zh-TW / en）與語言切換 — UI strings & language switching.
  * t(key, vars) 找不到時退回 zh-TW，再退回 key 本身。
- * UI 字串會在之後的階段補齊。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -72,7 +71,29 @@
       'ai.error.timeout': '等待太久，已取消。',
       'ai.error.bad-response': 'AI 回傳的格式無法解析。',
       'ai.error.empty': 'AI 沒有回傳故事內容。',
-      'ai.error.no-fetch': '這個瀏覽器無法發送網路請求。'
+      'ai.error.no-fetch': '這個瀏覽器無法發送網路請求。',
+      'skip': '跳到故事',
+      'form.heading': '今晚的故事',
+      'story.placeholderTitle': '按「產生故事」開始今晚的故事',
+      'story.placeholderBody': '選好主角、地點和寓意，再按上面的「產生故事」。',
+      'story.aiSource': '這篇故事由 AI 產生，請家長先審閱。',
+      'story.artPlace': '{place}的夜景插圖',
+      'story.artHero': '{name}（{type}）',
+      'footer.license': 'MIT 授權 · © 2026 sikmar0331',
+      'footer.original': '所有故事與插圖皆為原創。',
+      'speech.error': '朗讀時發生問題，已經停下來了。',
+      'status.opened': '已打開收藏的故事',
+      'status.saveFailed': '收藏失敗，瀏覽器可能無法儲存。',
+      'status.keyCleared': '已清除金鑰',
+      'status.aiDone': 'AI 故事寫好了，請先審閱內容',
+      'fav.confirmDelete': '要刪除「{title}」嗎？',
+      'fav.untitled': '（沒有標題）',
+      'fav.meta': '{date} · {details}',
+      'fav.ai': 'AI',
+      'fav.openLabel': '打開「{title}」',
+      'fav.deleteLabel': '刪除「{title}」',
+      'ai.summary': 'AI 寫故事（選用，預設關閉）',
+      'app.loadError': '頁面有部分檔案沒有載入成功，請重新整理再試一次。'
     },
     en: {
       'app.title': 'Bedtime Story Maker',
@@ -133,7 +154,29 @@
       'ai.error.timeout': 'It took too long, so the request was cancelled.',
       'ai.error.bad-response': 'The AI response could not be read.',
       'ai.error.empty': 'The AI did not return a story.',
-      'ai.error.no-fetch': 'This browser cannot send network requests.'
+      'ai.error.no-fetch': 'This browser cannot send network requests.',
+      'skip': 'Skip to the story',
+      'form.heading': "Tonight's story",
+      'story.placeholderTitle': 'Press "Make a story" to begin tonight\'s story',
+      'story.placeholderBody': 'Choose a hero, a place and a gentle lesson, then press "Make a story" above.',
+      'story.aiSource': 'This story was written by AI. Please review it first.',
+      'story.artPlace': 'Night picture of the {place}',
+      'story.artHero': '{name} ({type})',
+      'footer.license': 'MIT License · © 2026 sikmar0331',
+      'footer.original': 'All stories and pictures are original.',
+      'speech.error': 'Something went wrong while reading, so it stopped.',
+      'status.opened': 'Opened a saved story',
+      'status.saveFailed': 'Could not save. This browser may not allow storage.',
+      'status.keyCleared': 'Key cleared',
+      'status.aiDone': 'The AI story is ready. Please review it first.',
+      'fav.confirmDelete': 'Delete "{title}"?',
+      'fav.untitled': '(Untitled)',
+      'fav.meta': '{date} · {details}',
+      'fav.ai': 'AI',
+      'fav.openLabel': 'Open "{title}"',
+      'fav.deleteLabel': 'Delete "{title}"',
+      'ai.summary': 'Write with AI (optional, off by default)',
+      'app.loadError': 'Some files of this page did not load. Please reload and try again.'
     }
   };
 
