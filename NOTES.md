@@ -27,3 +27,33 @@
 ### 下一階段（待做）
 - `index.html`（CSP meta、viewport-fit=cover、theme-color）、`css/style.css`（夜空風格、深色模式、≥44px 觸控、≥16px 文字、safe-area）、`js/app.js` UI 綁定、自繪 SVG、README（中英）、`tools/shots.py` 截圖。
 - CREDITS.md 補上每個 SVG 素材。
+
+## 階段 2a：靜態頁面骨架、樣式、自繪 SVG — ✅ 完成（2026-12-06）
+
+### 新增
+- `index.html`：CSP meta（一字不差）、viewport-fit=cover、theme-color `#1b1440`、無 inline script / style / 事件屬性；classic script 依序載入 story-data → story → i18n → storage → speech → ai → app。
+- `css/style.css`：淺色＝藍紫黃昏、`prefers-color-scheme: dark`＝深夜；系統字型；文字 ≥16px；按鈕/select/input ≥48px、checkbox 列與 range 44px；safe-area padding；`:focus-visible` 黃色外框。
+- `assets/`：`moon.svg`、`stars.svg`（背景平鋪 240px）、`hero-{child,animal,robot,cloud,star}.svg`（120×120）、`place-{forest,beach,space,village,garden,snow}.svg`（320×200 夜景，中下方留給主角）。全部自繪，檔首有 MIT 註解。
+- `js/app.js`：只是 stub。
+
+### id 約定（app.js 綁定用，請勿改名）
+- 語言：`#ui-lang`（zh-TW/en）、`#story-lang`（`""`=跟隨介面 / zh-TW / en）
+- 表單：`#story-form`（submit = 產生；form-action 'none' 下 JS 要 preventDefault）、`#hero-name`、`#hero-name-hint`、`#hero-type`、`#place`、`#moral`、`#length`
+- 按鈕：`#btn-generate`（type=submit）、`#btn-again`、`#btn-favorite`、`#btn-play`、`#btn-pause`、`#btn-resume`、`#btn-stop`、`#btn-ai-write`、`#btn-clear-key`、`#btn-clear-favs`（預設除了 generate / play / clear-key 皆 `disabled`，由 JS 啟用）
+- 故事：`#story-panel`（tabindex=-1，可 focus）、`#story-title`、`#story-body`（放 `<p>`；內含 `.story-placeholder` 初始提示）、`#story-seed`（空白時 CSS 隱藏）、`#story-art` 容器內 `#story-art-place`（img → `assets/place-<id>.svg`）、`#story-art-hero`（img → `assets/hero-<id>.svg`）
+- 朗讀：`#speech-bar`、`#speech-rate`（0.7–1.2 / 0.05）、`#speech-rate-value`（output）、`#speech-unsupported`（hidden）
+- 收藏：`#fav-panel`、`#fav-empty`（有收藏時設 hidden）、`#fav-list`（`<ul>`，空時 CSS 隱藏）
+- AI：`#ai-panel`（details）、`#ai-summary`、`#ai-risk`、`#ai-enable`、`#ai-key`、`#ai-model`（預設值 grok-3-mini）
+- 狀態：`#status`（role=status, aria-live=polite；空白時不佔視覺空間）
+- 可翻譯文字的其他 id：`#app-title`、`#app-tagline`、`#form-heading`、`#fav-heading`、各 `#*-label`、`#footer-license`、`#footer-original`、`#skip-link`
+
+### class 約定
+- 朗讀中：`#story-panel.is-playing` 或 `body.is-playing`（月光外框）；正在讀的段落 `.is-reading`；收尾段落可加 `.is-sleepy`（較淡）。
+- 按鈕：`.btn` + `.btn--primary` / `.btn--secondary` / `.btn--play` / `.btn--favorite` / `.btn--danger`（虛線框＋✕，不只靠顏色）/ `.btn--small`。
+- 收藏項目建議結構：`li.fav-item > div.fav-item__info(.fav-item__title + .fav-item__meta) + div.fav-item__actions(button.btn.btn--secondary.btn--small「打開」, button.btn.btn--danger.btn--small「刪除」)`。
+- 提示：`.notice`、`.notice--warn`；說明小字 `.hint`。
+
+### 下一階段待補
+- i18n 缺的字串：`form.heading`（今晚的故事）、`story.placeholderTitle/Body`、`footer.original`、`skip`、`ai.summary`（含「預設關閉」）等。
+- `<html lang>`：zh-TW → `zh-Hant-TW`（用 `BSMI18n.htmlLang`）。
+- CREDITS.md 列出上述 13 個 SVG；README。

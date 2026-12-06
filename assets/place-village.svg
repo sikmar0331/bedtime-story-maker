@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset="1" stop-color="#4b3f8f"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <g fill="#fffbe8"><circle cx="30" cy="22" r="1.5"/><circle cx="90" cy="40" r="1.1"/><circle cx="150" cy="16" r="1.4"/><circle cx="210" cy="34" r="1"/><circle cx="20" cy="70" r="1"/><circle cx="120" cy="64" r="0.9"/><circle cx="300" cy="80" r="1.2"/></g>
+  <path d="M276 18 A20 20 0 1 0 292 50 A16 16 0 0 1 276 18 Z" fill="#f6d87a"/>
+  <!-- 山村：遠山、亮燈的小房子 -->
+  <path d="M0 130 L60 70 L110 118 L170 60 L240 124 L280 90 L320 120 V200 H0 Z" fill="#3b3a78"/>
+  <path d="M160 68 L170 60 L180 70 Z" fill="#e6e6f6"/>
+  <path d="M0 150 Q160 132 320 150 V200 H0 Z" fill="#2c5546"/>
+  <g stroke="#2a1d14" stroke-width="2" stroke-linejoin="round">
+    <rect x="30" y="134" width="48" height="36" fill="#c98f62"/>
+    <path d="M24 136 L54 112 L84 136 Z" fill="#a14b3a"/>
+    <rect x="46" y="146" width="14" height="12" fill="#ffe08a"/>
+    <rect x="236" y="136" width="52" height="34" fill="#d8b48a"/>
+    <path d="M230 138 L262 114 L294 138 Z" fill="#6a4fa0"/>
+    <rect x="246" y="146" width="12" height="10" fill="#ffe08a"/>
+    <rect x="268" y="150" width="12" height="20" fill="#7a5034"/>
+  </g>
+  <rect x="286" y="118" width="6" height="12" fill="#5a3d2a"/>
+  <path d="M0 182 Q160 170 320 182 V200 H0 Z" fill="#1f4134"/>
+  <g fill="#ffe08a" opacity="0.25"><circle cx="53" cy="152" r="14"/><circle cx="252" cy="151" r="12"/></g>
+</svg>

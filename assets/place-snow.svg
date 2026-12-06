@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset="1" stop-color="#4b3f8f"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <path d="M276 18 A20 20 0 1 0 292 50 A16 16 0 0 1 276 18 Z" fill="#f6d87a"/>
+  <!-- 雪地：雪丘、雪花、覆雪小樹 -->
+  <g fill="#ffffff" opacity="0.9">
+    <circle cx="30" cy="30" r="2.5"/><circle cx="80" cy="64" r="2"/><circle cx="140" cy="24" r="2.5"/><circle cx="200" cy="56" r="2"/>
+    <circle cx="240" cy="96" r="2.5"/><circle cx="50" cy="100" r="2"/><circle cx="170" cy="92" r="1.8"/><circle cx="300" cy="110" r="2"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.85">
+    <path d="M110 70 v12 M104 76 h12 M106 72 l8 8 M114 72 l-8 8"/>
+    <path d="M260 140 v10 M255 145 h10"/>
+  </g>
+  <path d="M0 140 Q70 112 150 136 T320 128 V200 H0 Z" fill="#dfe6f8"/>
+  <g stroke="#2a4a3c" stroke-width="2" stroke-linejoin="round">
+    <rect x="44" y="124" width="6" height="16" fill="#5a3d2a"/>
+    <path d="M47 74 L70 126 H24 Z" fill="#2f6b4f"/>
+    <rect x="270" y="112" width="6" height="18" fill="#5a3d2a"/>
+    <path d="M273 64 L294 114 H252 Z" fill="#2f6b4f"/>
+  </g>
+  <path d="M47 74 L56 94 Q47 90 38 94 Z" fill="#ffffff"/>
+  <path d="M273 64 L281 84 Q273 80 265 84 Z" fill="#ffffff"/>
+  <path d="M0 168 Q160 150 320 168 V200 H0 Z" fill="#f4f7ff"/>
+  <g fill="#c7d2ee"><ellipse cx="90" cy="182" rx="3" ry="2"/><ellipse cx="100" cy="186" rx="3" ry="2"/><ellipse cx="110" cy="182" rx="3" ry="2"/></g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <!-- 穿睡衣、戴睡帽的小孩（中性造型） -->
+  <path d="M32 116 Q34 78 60 76 Q86 78 88 116 Z" fill="#8fb8f0" stroke="#4d6fa8" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="48" cy="96" r="3" fill="#ffffff" opacity="0.8"/>
+  <circle cx="70" cy="104" r="3" fill="#ffffff" opacity="0.8"/>
+  <circle cx="60" cy="52" r="28" fill="#f5cfa8" stroke="#a8754a" stroke-width="2.5"/>
+  <path d="M32 46 Q36 18 64 20 Q92 24 92 40 Q80 34 66 34 Q46 34 32 46 Z" fill="#7b5cc4" stroke="#4b3a8a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M90 38 Q104 46 100 62" fill="none" stroke="#7b5cc4" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="100" cy="66" r="6" fill="#f6d87a" stroke="#c99a2a" stroke-width="2"/>
+  <path d="M46 54 q5 4 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M64 54 q5 4 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="44" cy="64" r="4.5" fill="#f2a7a0" opacity="0.7"/>
+  <circle cx="76" cy="64" r="4.5" fill="#f2a7a0" opacity="0.7"/>
+  <path d="M54 68 q6 5 12 0" fill="none" stroke="#3a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

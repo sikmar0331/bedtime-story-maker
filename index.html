@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1440">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="為孩子編一個溫柔、原創的睡前故事。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.x.ai; base-uri 'none'; form-action 'none'">
+  <title>睡前故事產生器</title>
+  <link rel="icon" href="assets/moon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#story-panel" id="skip-link">跳到故事</a>
+
+  <header class="site-header">
+    <div class="header-art" aria-hidden="true">
+      <img class="header-moon" src="assets/moon.svg" alt="" width="88" height="88">
+    </div>
+    <div class="header-text">
+      <h1 class="site-title" id="app-title">睡前故事產生器</h1>
+      <p class="site-tagline" id="app-tagline">為孩子編一個溫柔的晚安故事</p>
+    </div>
+    <div class="field field--inline header-lang">
+      <label for="ui-lang" id="ui-lang-label">介面語言</label>
+      <select id="ui-lang" name="ui-lang">
+        <option value="zh-TW" selected>繁體中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="site-main" id="main">
+    <!-- 故事設定表單 -->
+    <section class="card form-card" id="form-panel" aria-labelledby="form-heading">
+      <h2 class="card-title" id="form-heading">今晚的故事</h2>
+      <form id="story-form" class="story-form" novalidate>
+        <div class="field">
+          <label for="hero-name" id="hero-name-label">主角名字</label>
+          <input type="text" id="hero-name" name="hero-name" maxlength="40" autocomplete="off"
+                 placeholder="例如：小明" aria-describedby="hero-name-hint">
+          <p class="hint" id="hero-name-hint">最多 20 個字；空白時使用「小明」。</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="hero-type" id="hero-type-label">主角類型</label>
+            <select id="hero-type" name="hero-type">
+              <option value="child" selected>小孩</option>
+              <option value="animal">小動物</option>
+              <option value="robot">機器人</option>
+              <option value="cloud">小雲朵</option>
+              <option value="star">小星星</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="place" id="place-label">地點</label>
+            <select id="place" name="place">
+              <option value="forest" selected>森林</option>
+              <option value="beach">海邊</option>
+              <option value="space">太空</option>
+              <option value="village">山村</option>
+              <option value="garden">花園</option>
+              <option value="snow">雪地</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="moral" id="moral-label">寓意</label>
+            <select id="moral" name="moral">
+              <option value="courage" selected>勇氣</option>
+              <option value="sharing">分享</option>
+              <option value="honesty">誠實</option>
+              <option value="kindness">善良</option>
+              <option value="patience">耐心</option>
+              <option value="gratitude">感恩</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="length" id="length-label">長度</label>
+            <select id="length" name="length">
+              <option value="short" selected>短（5 段）</option>
+              <option value="medium">中（8 段）</option>
+              <option value="long">長（12 段）</option>
+            </select>
+          </div>
+
+          <div class="field field--wide">
+            <label for="story-lang" id="story-lang-label">故事語言</label>
+            <select id="story-lang" name="story-lang">
+              <option value="" selected>跟隨介面</option>
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn--primary" id="btn-generate">產生故事</button>
+          <button type="button" class="btn btn--secondary" id="btn-again" disabled>再來一篇</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 故事 -->
+    <section class="card story-card" id="story-panel" aria-labelledby="story-title" tabindex="-1">
+      <div class="story-art" id="story-art">
+        <img class="story-art__place" id="story-art-place" src="assets/place-forest.svg" alt="" width="320" height="200">
+        <img class="story-art__hero" id="story-art-hero" src="assets/hero-child.svg" alt="" width="120" height="120">
+      </div>
+      <h2 class="story-title" id="story-title">按「產生故事」開始今晚的故事</h2>
+      <div class="story-body" id="story-body">
+        <p class="story-placeholder">選好主角、地點和寓意，再按上面的「產生故事」。</p>
+      </div>
+      <p class="story-seed" id="story-seed"></p>
+
+      <div class="speech-bar" id="speech-bar">
+        <div class="speech-buttons">
+          <button type="button" class="btn btn--play" id="btn-play">開始朗讀</button>
+          <button type="button" class="btn btn--secondary" id="btn-pause" disabled>暫停</button>
+          <button type="button" class="btn btn--secondary" id="btn-resume" disabled>繼續</button>
+          <button type="button" class="btn btn--secondary" id="btn-stop" disabled>停止</button>
+        </div>
+        <div class="field field--range">
+          <label for="speech-rate" id="speech-rate-label">語速 <output id="speech-rate-value" for="speech-rate">1.00</output></label>
+          <input type="range" id="speech-rate" name="speech-rate" min="0.7" max="1.2" step="0.05" value="1">
+        </div>
+        <p class="notice" id="speech-unsupported" hidden>這個瀏覽器不支援朗讀功能，可以改用其他瀏覽器試試看。</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--favorite" id="btn-favorite" disabled>加入收藏</button>
+      </div>
+    </section>
+
+    <!-- 收藏 -->
+    <section class="card fav-card" id="fav-panel" aria-labelledby="fav-heading">
+      <h2 class="card-title" id="fav-heading">我的收藏</h2>
+      <p class="fav-empty" id="fav-empty">還沒有收藏的故事。</p>
+      <ul class="fav-list" id="fav-list"></ul>
+      <div class="actions">
+        <button type="button" class="btn btn--danger" id="btn-clear-favs" disabled>全部清空</button>
+      </div>
+    </section>
+
+    <!-- AI 設定（選用，預設關閉） -->
+    <details class="card ai-card" id="ai-panel">
+      <summary class="ai-summary" id="ai-summary">AI 寫故事（選用，預設關閉）</summary>
+      <div class="ai-content">
+        <p class="notice notice--warn" id="ai-risk">金鑰只會存在這個瀏覽器的本機儲存空間，請不要在公用裝置使用。每次呼叫會使用你自己的額度並可能產生費用。AI 產生的內容請家長先審閱。</p>
+
+        <div class="field field--check">
+          <input type="checkbox" id="ai-enable" name="ai-enable">
+          <label for="ai-enable" id="ai-enable-label">啟用 AI 寫故事</label>
+        </div>
+
+        <div class="field">
+          <label for="ai-key" id="ai-key-label">xAI API 金鑰</label>
+          <input type="password" id="ai-key" name="ai-key" autocomplete="off" spellcheck="false" autocapitalize="off">
+        </div>
+
+        <div class="field">
+          <label for="ai-model" id="ai-model-label">模型名稱</label>
+          <input type="text" id="ai-model" name="ai-model" value="grok-3-mini" autocomplete="off" spellcheck="false" autocapitalize="off">
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn--primary" id="btn-ai-write" disabled>用 AI 寫</button>
+          <button type="button" class="btn btn--danger" id="btn-clear-key">清除金鑰</button>
+        </div>
+      </div>
+    </details>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-license">MIT License · © 2026 sikmar0331</p>
+    <p id="footer-original">所有故事與插圖皆為原創。</p>
+  </footer>
+
+  <script src="js/story-data.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="moon">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <circle cx="60" cy="60" r="54" fill="#f6d87a" opacity="0.18"/>
+  <path d="M76 14 A48 48 0 1 0 106 86 A40 40 0 0 1 76 14 Z" fill="#f6d87a" stroke="#e0b94a" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="44" cy="44" r="5" fill="#e8c35e"/>
+  <circle cx="36" cy="78" r="4" fill="#e8c35e"/>
+  <circle cx="58" cy="92" r="3" fill="#e8c35e"/>
+  <path d="M46 62 q5 4 10 0" fill="none" stroke="#7a5a12" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M52 74 q5 5 10 0" fill="none" stroke="#7a5a12" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="42" cy="70" r="4" fill="#f2a7a0" opacity="0.6"/>
+</svg>
