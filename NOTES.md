@@ -362,6 +362,36 @@ off ─enable()→ dim ─onSpeechEnded()→ fading(level 1..4) ─計時→ dar
 - 只改文件；沒改程式、測試、截圖。
 - 測試 149 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-d1.txt`）。
 
+## 階段 D2：重拍 iPhone 截圖（語音設定、背景聲音、睡前模式）— ✅ 完成（2026-12-06）
+
+### `tools/shots.py` 擴充
+- 預設輸出三處：`docs/screenshots/`（第一份）、`../bedtime-story-maker-report/shots/`、`../bedtime-story-maker-report/read-aloud/shots/`。開始前**只刪本腳本產生的檔案**（`iphone1[34]-(light|dark)-NN-*.png`、`metrics.json`、`METRICS.md`），其他檔案不動。
+- 新場景（每個 iPhone 13／14 × light／dark 各一張）：`07-voice`（`#voice-panel` 展開、選「示範中文語音 A」）、`08-ambient`（`#ambient-panel` 展開、選雨聲＋10 分鐘，**不按播放**）、`09-sleep-dim`（按 `#btn-sleep-mode`）、`10-sleep-dark`（淡出到全暗，畫面捲到 `#status`「晚安，已淡出…」與「輕點喚醒」）、`11-voice-en`（英文介面、選 "Demo English Voice A"）。共 11 × 4 = **44 張**。
+- **模擬（不是真實裝置）**：
+  - 假語音：每個 context 用 Playwright `add_init_script` 注入假的 `speechSynthesis`／`SpeechSynthesisUtterance`（`FAKE_SPEECH_JS`），清單為虛構的「示範中文語音 A／B」(zh-TW)、"Demo English Voice A／B"(en-US)；speak() 不出聲，數毫秒後觸發 onstart／onend。repo 程式未改。
+  - 快轉計時器：每頁 `page.clock.install()`（時間照常流動），`10-sleep-dark` 在睡前模式按「開始朗讀」後 `page.clock.run_for(240000)` 快轉（唸完＋25 秒淡出），再以真實時間等 7 秒讓 CSS transition 跑完。沒有呼叫 app 內部方法（`sleep` 實例本來就沒公開）。
+  - 進入睡前流程前把背景聲音改回「關閉」，按播放時不會建立 AudioContext。
+- 360／375／390 × 664 的寬度檢查也加上：英文語音面板、中文語音面板、背景聲音面板、睡前 dim、睡前全暗。
+- METRICS.md 新增「模擬說明」「console 訊息分類」「睡前模式畫面的對比」三節。
+
+### metrics 結果（WebKit 27.2、Playwright 1.65.3）
+- `scrollWidth <= innerWidth`：全部 true（最大差 0px），含新面板與睡前 dim／全暗、360／375／390。
+- 可點元素最小高度 44px（收藏 `.btn--small`），無寬度 < 44px；最小文字 16px。
+- pageerror 0、console error 0；Playwright 截圖注入 style 被 CSP 拒絕 44 則（= 截圖數，工具副作用，另列）。假語音／假計時器注入沒有產生 CSP 訊息。非本機請求 0。
+- 全暗畫面（97% 黑圖層）的文字對比刻意不達一般標準，已在 METRICS.md 說明；仍檢查溢出／高度／字級。
+- **沒有修改 CSS**（metrics 沒發現新面板的問題）。
+
+### 目測檢視
+- `iphone13-light-07-voice`：面板展開，標籤「朗讀聲音（繁體中文故事）」、選單顯示「示範中文語音 A (zh-TW) · 本機」、iPhone 下載提示、試聽按鈕、音高 0.90、句間停頓 0.50 秒與段落停頓說明都完整，無截斷或重疊。
+- `iphone14-dark-08-ambient`：深色配色正常；種類「雨聲」、音量 35%、「唸完後繼續播放」10 分鐘、說明文字、「播放背景聲音」按鈕、iPhone 提示都在框內。
+- `iphone13-dark-09-sleep-dim`：暗琥珀配色，正文與按鈕可讀；「離開睡前模式」虛線框按鈕、說明與自動鎖定提示顯示，停用的暫停／繼續／停止較淡；版面沒壞。
+- `iphone14-light-10-sleep-dark`：接近全黑，隱約可見「晚安，已淡出。輕點螢幕就能喚醒。」；「輕點喚醒」在底部。**觀察（未修改）**：喚醒按鈕背景透明，壓在頁尾文字（MIT 授權／原創聲明）上方，兩者都很暗但可看出疊字；若要更乾淨，可之後讓 `.sleep-wake` 有接近不透明的深色底。
+- `iphone14-dark-11-voice-en`（加看）：英文選單文字較長，以省略號截斷（`text-overflow: ellipsis`，預期行為）。
+- 截圖主角名字為「小花」；頁尾為既有的 MIT 授權行，沒有家人姓名或其他個資。
+
+### 測試
+- 149 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-d2.txt`；個資掃描有執行、未 skip）。
+
 ## 功能分支 feat/read-aloud-20261206 總覽
 
 ### 公開 repo 注意
@@ -408,7 +438,7 @@ off ─enable()→ dim ─onSpeechEnded()→ fading(level 1..4) ─計時→ dar
 - `pitch` 在部分語音（尤其網路語音）可能被忽略。
 - 網頁無法調整實體螢幕亮度，睡前模式的「變暗」是深色配色＋黑色半透明圖層。
 - 開啟「減少動態效果」時淡出沒有漸變，會一級一級直接變暗。
-- iPhone 截圖尚未依新 UI 重拍（`docs/` 內仍是加入本分支功能前的畫面）。
+- iPhone 截圖已在階段 D2 重拍（含新面板與睡前模式）；語音清單與全暗淡出是模擬（見階段 D2）。
 
 ### 待實機驗證清單（真實 iPhone Safari，建議也試「加入主畫面」模式）
 - [ ] 語音選單：首次開啟能列出 zh-TW／en 語音；下載增強版／高品質語音並重新整理後會出現；選擇後重新整理仍保留。

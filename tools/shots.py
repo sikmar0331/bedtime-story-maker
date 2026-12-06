@@ -7,6 +7,14 @@
 - 以標準庫 http.server 只在 127.0.0.1 服務專案目錄，結束時關閉。
 - 攔截並阻擋所有非本機 request（含 api.x.ai）；不填 API 金鑰、不按「用 AI 寫」。
 - 朗讀畫面用頁面既有 class 模擬（headless WebKit 沒有真實語音）。
+- 【模擬】語音清單：headless WebKit 沒有任何 TTS 語音，所以每個 context 都用 Playwright 的
+  `add_init_script` 注入「假的」`speechSynthesis`／`SpeechSynthesisUtterance`（FAKE_SPEECH_JS）。
+  清單裡的「示範中文語音 A／B」「Demo English Voice A／B」都是虛構的示意語音，不是任何裝置的真實清單；
+  假的 speak() 不出聲，只在數毫秒後依序觸發 onstart／onend。這只是測試注入，沒有改 repo 程式。
+- 【模擬】睡前模式全暗：用 Playwright `page.clock`（install 後時間照常流動）快轉頁面計時器，
+  讓「唸完 → 25 秒淡出 → 全暗」不必真的等；CSS transition 仍以真實時間跑完（另等 7 秒）。
+- 背景聲音面板只展開、改選單，不按播放（headless 沒有音訊裝置，也不建立 AudioContext）。
+- 只刪除本腳本自己產生的檔案（iphone1x-*-NN-*.png、metrics.json、METRICS.md），再重拍。
 """
 import argparse
 import datetime
@@ -14,6 +22,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import sys
 import threading
@@ -23,16 +32,59 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT = os.path.join(os.path.dirname(ROOT), 'bedtime-story-maker-report')
 DEFAULT_OUTS = [
-    os.path.join(os.path.dirname(ROOT), 'bedtime-story-maker-report', 'shots'),
     os.path.join(ROOT, 'docs', 'screenshots'),
+    os.path.join(REPORT, 'shots'),
+    os.path.join(REPORT, 'read-aloud', 'shots'),
 ]
+# 本腳本產生的檔名（清除時只刪這些）
+GENERATED_RE = re.compile(r'^iphone1[34]-(light|dark)-\d\d-[a-z0-9-]+\.png$')
+GENERATED_FILES = ('metrics.json', 'METRICS.md')
 DEVICES = [('iphone13', 'iPhone 13'), ('iphone14', 'iPhone 14')]
 SCHEMES = ['light', 'dark']
 EXTRA_WIDTHS = [360, 375, 390]
 EXTRA_HEIGHT = 664
 HERO_NAME = '小花'  # 通用名字
 FORM = {'hero-type': 'animal', 'place': 'garden', 'moral': 'kindness', 'length': 'medium'}
+# 睡前全暗前的快轉總長：故事全部唸完（假語音每句數毫秒 + 句間停頓）＋ 25 秒淡出，留足餘裕
+SLEEP_FAST_FORWARD_MS = 240000
+
+# 【模擬】假的 Web Speech（Playwright add_init_script 注入；不是 repo 程式）。
+# 語音清單是虛構的示意語音；speak() 不出聲，只依序觸發 onstart／onend。
+FAKE_SPEECH_JS = r"""
+(() => {
+  const voices = [
+    { name: '示範中文語音 A', lang: 'zh-TW', voiceURI: 'demo-zh-tw-a', localService: true, default: true },
+    { name: '示範中文語音 B', lang: 'zh-TW', voiceURI: 'demo-zh-tw-b', localService: true, default: false },
+    { name: 'Demo English Voice A', lang: 'en-US', voiceURI: 'demo-en-us-a', localService: true, default: false },
+    { name: 'Demo English Voice B', lang: 'en-US', voiceURI: 'demo-en-us-b', localService: false, default: false },
+  ];
+  class FakeUtterance {
+    constructor(text) {
+      this.text = String(text == null ? '' : text);
+      this.lang = ''; this.voice = null; this.rate = 1; this.pitch = 1; this.volume = 1;
+      this.onstart = null; this.onend = null; this.onerror = null; this.onboundary = null;
+    }
+  }
+  const synth = new EventTarget();
+  let timers = [];
+  synth.speaking = false; synth.pending = false; synth.paused = false;
+  synth.getVoices = () => voices.slice();
+  synth.speak = (u) => {
+    synth.speaking = true;
+    timers.push(setTimeout(() => { if (typeof u.onstart === 'function') u.onstart({ utterance: u }); }, 1));
+    timers.push(setTimeout(() => { synth.speaking = false; if (typeof u.onend === 'function') u.onend({ utterance: u }); }, 5));
+  };
+  synth.cancel = () => { timers.forEach(clearTimeout); timers = []; synth.speaking = false; };
+  synth.pause = () => { synth.paused = true; };
+  synth.resume = () => { synth.paused = false; };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true, writable: true });
+  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true, writable: true });
+  window.__BSM_SHOTS_FAKE_SPEECH__ = true;
+})();
+"""
+
 # 與 Web Speech 聲音清單有關、無害的訊息（記錄但不算錯誤）
 BENIGN_PATTERNS = ('speechSynthesis', 'voiceschanged', 'getVoices', 'voice')
 
@@ -130,7 +182,16 @@ def new_context(browser, device_name, scheme, viewport=None):
         opts['screen'] = viewport
     ctx = browser.new_context(**opts, color_scheme=scheme, locale='zh-TW', timezone_id='Asia/Taipei',
                               service_workers='block')
+    ctx.add_init_script(FAKE_SPEECH_JS)  # 【模擬】假語音清單
     return ctx
+
+
+def new_page(ctx, log):
+    page = ctx.new_page()
+    # 【模擬】假計時器：install 後時間照常流動，之後可用 run_for 快轉（睡前模式淡出）
+    page.clock.install()
+    attach_guards(page, log)
+    return page
 
 
 def attach_guards(page, log):
@@ -214,11 +275,103 @@ def clear_playing(page):
     }""")
 
 
+def blur(page):
+    page.evaluate("document.activeElement && document.activeElement.blur()")
+
+
+def set_lang(page, lang):
+    title = 'Bedtime Story Maker' if lang == 'en' else '睡前故事產生器'
+    page.select_option('#ui-lang', lang)
+    wait_until(page, f"() => document.getElementById('app-title').textContent === '{title}'")
+
+
+def open_panel(page, open_id, close_ids=()):
+    page.evaluate("([o, cs]) => { cs.forEach((c) => { document.getElementById(c).open = false; });"
+                  " document.getElementById(o).open = true; }", [open_id, list(close_ids)])
+    page.wait_for_timeout(100)
+
+
+def voice_state(page):
+    return page.evaluate("""() => ({
+      fakeSpeech: !!window.__BSM_SHOTS_FAKE_SPEECH__,
+      label: document.getElementById('voice-select-label').textContent,
+      options: Array.from(document.getElementById('voice-select').options).map((o) => o.textContent),
+      selected: document.getElementById('voice-select').selectedOptions[0].textContent,
+      voiceNoneHidden: document.getElementById('voice-none').hidden,
+      pitch: document.getElementById('speech-pitch-value').textContent,
+      pause: document.getElementById('speech-pause-value').textContent,
+      hint: document.getElementById('voice-hint').textContent,
+    })""")
+
+
+def show_voice_panel(page, voice_uri):
+    open_panel(page, 'voice-panel', ['ambient-panel', 'ai-panel'])
+    wait_until(page, "() => document.getElementById('voice-select').options.length >= 3")
+    page.select_option('#voice-select', voice_uri)
+    blur(page)
+    scroll_to(page, '#voice-panel', 'start')
+    st = voice_state(page)
+    assert st['fakeSpeech'] and st['voiceNoneHidden'] and len(st['options']) >= 3, st
+    return st
+
+
+def show_ambient_panel(page):
+    # 只改選單（不按播放；改選單在沒播放時只存設定，不會出聲、不建立 AudioContext）
+    open_panel(page, 'ambient-panel', ['voice-panel', 'ai-panel'])
+    page.select_option('#ambient-kind', 'rain')
+    page.select_option('#ambient-tail', '10')
+    blur(page)
+    scroll_to(page, '#ambient-panel', 'start')
+    return page.evaluate("""() => ({
+      kind: document.getElementById('ambient-kind').selectedOptions[0].textContent,
+      volume: document.getElementById('ambient-volume-value').textContent,
+      tailOptions: Array.from(document.getElementById('ambient-tail').options).map((o) => o.textContent),
+      tail: document.getElementById('ambient-tail').selectedOptions[0].textContent,
+      button: document.getElementById('btn-ambient').textContent,
+      pressed: document.getElementById('btn-ambient').getAttribute('aria-pressed'),
+    })""")
+
+
+def sleep_state(page):
+    return page.evaluate("""() => ({
+      bodyClass: document.body.className,
+      status: document.getElementById('status').textContent,
+      sleepButton: document.getElementById('btn-sleep-mode').textContent,
+      wakeHidden: document.getElementById('btn-sleep-wake').hidden,
+      wakeText: document.getElementById('btn-sleep-wake').textContent,
+      overlayBg: getComputedStyle(document.getElementById('sleep-overlay')).backgroundColor,
+    })""")
+
+
+def enter_sleep_dim(page):
+    # 背景聲音改回「關閉」，之後按播放才不會嘗試建立 AudioContext
+    open_panel(page, 'ambient-panel', ['voice-panel', 'ai-panel'])
+    page.select_option('#ambient-kind', 'off')
+    page.evaluate("['voice-panel', 'ambient-panel', 'ai-panel'].forEach((i) => { document.getElementById(i).open = false; })")
+    page.click('#btn-sleep-mode')
+    wait_until(page, "() => document.body.classList.contains('is-sleep-mode')")
+    blur(page)
+    st = sleep_state(page)
+    assert 'is-sleep-mode' in st['bodyClass'] and st['wakeHidden'], st
+    return st
+
+
+def enter_sleep_dark(page):
+    # 在睡前模式按「開始朗讀」：假語音每句數毫秒就 onend → 故事唸完 → 淡出 25 秒 → 全暗。
+    # 【模擬】用 page.clock.run_for 快轉頁面計時器，再等 CSS transition（6 秒）以真實時間跑完。
+    page.click('#btn-play')
+    page.clock.run_for(SLEEP_FAST_FORWARD_MS)
+    wait_until(page, "() => document.body.classList.contains('sleep-fade-end')")
+    page.wait_for_timeout(7000)
+    st = sleep_state(page)
+    assert not st['wakeHidden'], st
+    return st
+
+
 def run_device(browser, base, key, device_name, scheme, out, shots):
     log = {'pageErrors': [], 'consoleErrors': [], 'benign': [], 'blocked': [], 'screenshotArtifacts': []}
     ctx = new_context(browser, device_name, scheme)
-    page = ctx.new_page()
-    attach_guards(page, log)
+    page = new_page(ctx, log)
     page.goto(base + '/index.html')
     wait_ready(page)
     wait_until(page, "() => document.getElementById('app-title').textContent === '睡前故事產生器'")
@@ -288,6 +441,43 @@ def run_device(browser, base, key, device_name, scheme, out, shots):
     metrics['06-ai']['aiState'] = state
     shot('06', 'ai')
 
+    # 07 語音設定面板（【模擬】假語音清單）
+    vs = show_voice_panel(page, 'demo-zh-tw-a')
+    metrics['07-voice'] = page.evaluate(METRICS_JS)
+    metrics['07-voice']['voiceState'] = vs
+    metrics['07-voice']['simulated'] = 'fake speechSynthesis voices (add_init_script)'
+    shot('07', 'voice')
+
+    # 08 背景聲音面板（不播放）
+    am = show_ambient_panel(page)
+    metrics['08-ambient'] = page.evaluate(METRICS_JS)
+    metrics['08-ambient']['ambientState'] = am
+    shot('08', 'ambient')
+
+    # 11 英文介面的語音面板（【模擬】假語音清單）
+    set_lang(page, 'en')
+    vs = show_voice_panel(page, 'demo-en-us-a')
+    metrics['11-voice-en'] = page.evaluate(METRICS_JS)
+    metrics['11-voice-en']['voiceState'] = vs
+    metrics['11-voice-en']['simulated'] = 'fake speechSynthesis voices (add_init_script)'
+    shot('11', 'voice-en')
+    set_lang(page, 'zh-TW')
+
+    # 09 睡前模式（dim）
+    st = enter_sleep_dim(page)
+    scroll_to(page, '#btn-sleep-mode', 'center')
+    metrics['09-sleep-dim'] = page.evaluate(METRICS_JS)
+    metrics['09-sleep-dim']['sleepState'] = st
+    shot('09', 'sleep-dim')
+
+    # 10 睡前模式淡出到全暗（【模擬】假語音 + 快轉計時器）
+    st = enter_sleep_dark(page)
+    scroll_to(page, '#status', 'center')
+    metrics['10-sleep-dark'] = page.evaluate(METRICS_JS)
+    metrics['10-sleep-dark']['sleepState'] = st
+    metrics['10-sleep-dark']['simulated'] = 'fake speechSynthesis + page.clock.run_for fast-forward'
+    shot('10', 'sleep-dark')
+
     ctx.close()
     return {'device': device_name, 'colorScheme': scheme, 'scenes': metrics, 'log': log}
 
@@ -295,8 +485,7 @@ def run_device(browser, base, key, device_name, scheme, out, shots):
 def run_width(browser, base, width, scheme='light'):
     log = {'pageErrors': [], 'consoleErrors': [], 'benign': [], 'blocked': [], 'screenshotArtifacts': []}
     ctx = new_context(browser, 'iPhone 13', scheme, viewport={'width': width, 'height': EXTRA_HEIGHT})
-    page = ctx.new_page()
-    attach_guards(page, log)
+    page = new_page(ctx, log)
     page.goto(base + '/index.html')
     wait_ready(page)
     m = {'form': page.evaluate(METRICS_JS)}
@@ -308,6 +497,17 @@ def run_width(browser, base, width, scheme='light'):
     page.select_option('#ui-lang', 'en')
     wait_until(page, "() => document.getElementById('app-title').textContent === 'Bedtime Story Maker'")
     m['english'] = page.evaluate(METRICS_JS)
+    show_voice_panel(page, 'demo-en-us-a')
+    m['english+voicePanel'] = page.evaluate(METRICS_JS)
+    set_lang(page, 'zh-TW')
+    show_voice_panel(page, 'demo-zh-tw-a')
+    m['voicePanel'] = page.evaluate(METRICS_JS)
+    show_ambient_panel(page)
+    m['ambientPanel'] = page.evaluate(METRICS_JS)
+    enter_sleep_dim(page)
+    m['sleepDim'] = page.evaluate(METRICS_JS)
+    enter_sleep_dark(page)
+    m['sleepDark'] = page.evaluate(METRICS_JS)
     ctx.close()
     return {'viewport': {'width': width, 'height': EXTRA_HEIGHT}, 'baseDevice': 'iPhone 13', 'colorScheme': scheme,
             'scenes': m, 'log': log}
@@ -334,6 +534,17 @@ def summarize(runs):
     }
 
 
+SIMULATIONS = {
+    'fakeSpeechVoices': '07-voice、11-voice-en（以及所有 context）：headless WebKit 沒有 TTS 語音，'
+                        '以 Playwright add_init_script 注入假的 speechSynthesis／SpeechSynthesisUtterance；'
+                        '「示範中文語音 A／B」「Demo English Voice A／B」為虛構示意語音，語音清單為模擬。',
+    'playingClasses': '03-playing：以頁面既有 class 模擬朗讀中外觀，不呼叫 speak()。',
+    'sleepDarkClock': '10-sleep-dark：在睡前模式按「開始朗讀」，假語音每句數毫秒就結束；'
+                      '以 page.clock.run_for 快轉頁面計時器（唸完 + 25 秒淡出），CSS transition 另以真實時間等 7 秒。',
+    'ambientNotStarted': '08-ambient：只展開面板、選「雨聲」與「10 分鐘」，不按播放、不建立 AudioContext（headless 無音訊裝置）。',
+}
+
+
 def write_md(path, data):
     s = data['summary']
     lines = [
@@ -350,6 +561,19 @@ def write_md(path, data):
         f"| Web Speech 相關無害訊息 | {s['benignSpeechMessages']} |",
         f"| Playwright 截圖注入 style 被 CSP 拒絕（工具副作用，非 app 錯誤） | {s['playwrightScreenshotCspNotices']} |",
         f"| 被阻擋的非本機請求 | {', '.join(s['blockedNonLocalRequests']) or '無'} |",
+        '', '## 模擬說明（不是真實裝置行為）', '',
+    ] + [f'- {v}' for v in data['simulations'].values()] + [
+        '', '## console 訊息分類', '',
+        '- **app 錯誤**：pageerror 與「非截圖期間」的 console error，上表計數，必須為 0。',
+        '- **Playwright 截圖副作用**：WebKit 每次 `page.screenshot()` 會注入自己的 `<style>`，'
+        '被頁面 CSP（`style-src \'self\'`）拒絕而產生 1 則 `Refused to apply a stylesheet`。'
+        '只把截圖呼叫期間出現的這類訊息分開計數（應等於截圖張數），不是 app 的錯誤；CSP 未放寬、未使用 bypass_csp。',
+        '- 假語音與假計時器是 Playwright 的 init script／clock 注入，不受頁面 CSP 限制，未產生 CSP 訊息。',
+        '', '## 睡前模式畫面的對比', '',
+        '- 09-sleep-dim：刻意降低亮度的暗琥珀配色（正文對卡片約 6:1、次要字約 4.7:1），字級不變（≥16px）。',
+        '- 10-sleep-dark：全暗圖層為 97% 黑，底下的文字（含 #status「晚安，已淡出…」）與「輕點喚醒」按鈕'
+        '**刻意很暗，不符合一般文字對比標準**（目的是讓孩子入睡、接近熄屏）；本表只檢查橫向溢出、可點高度與字級，不檢查對比。'
+        '#status 文字記在 metrics.json 的 `sleepState.status`。',
         '', '## 各情境', '', '| 情境 | innerWidth | scrollWidth | 最小高度 | 最小字級 |', '|---|---|---|---|---|',
     ]
     for r in data['runs']:
@@ -362,6 +586,16 @@ def write_md(path, data):
         f.write('\n'.join(lines))
 
 
+def clean_generated(d):
+    """只刪本腳本先前產生的 PNG／metrics.json／METRICS.md，其他檔案不動。"""
+    removed = 0
+    for fn in os.listdir(d):
+        if GENERATED_RE.match(fn) or fn in GENERATED_FILES:
+            os.remove(os.path.join(d, fn))
+            removed += 1
+    print(f'cleaned {removed} generated files in {d}', file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', action='append', help='output dir (repeatable); default: report/shots + docs/screenshots')
@@ -369,6 +603,7 @@ def main():
     outs = args.out or DEFAULT_OUTS
     for o in outs:
         os.makedirs(o, exist_ok=True)
+        clean_generated(o)
     primary = outs[0]
 
     httpd = start_server()
@@ -399,7 +634,8 @@ def main():
         'timezone': 'Asia/Taipei',
         'webkitVersion': version,
         'playwrightVersion': pkg_version('playwright'),
-        'screenshots': shots,
+        'screenshots': sorted(shots),
+        'simulations': SIMULATIONS,
         'summary': summarize(runs),
         'runs': runs,
     }
