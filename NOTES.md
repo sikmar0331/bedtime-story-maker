@@ -189,3 +189,54 @@
 ### 留給下一階段
 - `tools/shots.py` 截圖未重拍（故事文字與動物插圖都已變）。
 - `../bedtime-story-maker-report/story-samples.txt` 是舊文句，可用 `npm run samples` 重產。
+
+## 階段 A：語音選單／音高／句間停頓 — ✅ 完成（2026-12-06）
+
+### UI（`index.html`，在 `#speech-bar` 內、播放按鈕與語速下方）
+- `<details id="voice-panel">`（`#voice-summary`「朗讀與聲音設定」/ "Read-aloud & sound settings"，預設收合）內含：
+  - `#voice-select`（label `#voice-select-label` 會寫出目前語言，例如「朗讀聲音（繁體中文故事）」）：第一項「自動挑選（建議）」值為 `""`（= 原本的 `pickVoice`），其後列出符合**表單上故事語言**的語音，顯示 `name (lang) · 本機／網路`（`localService` 有值才標）。
+  - `#voice-none`（`.notice`，載入完成／逾時後仍沒有符合語音時顯示，維持自動模式）、`#voice-hint`（`.hint`，iPhone 下載增強版／高品質語音的路徑）。
+  - `#btn-voice-test`「試聽」：用目前語音／音高／語速／停頓唸「晚安，做個好夢。」/ "Good night, sweet dreams."（`voice.sample`，依故事語言取字串）。會停止正在念的故事。
+  - `#speech-pitch`（0.5–1.5 / 0.05，`#speech-pitch-value`）、`#speech-pause`（0–3 秒 / 0.25，`#speech-pause-value`、`#speech-pause-hint`）。
+- `#speech-rate` 保留原位與原 id。
+- CSS：`.voice-panel`、`.voice-summary`（與 `.ai-summary` 共用箭頭樣式）、`.voice-content`。375px 實測：無橫向溢出、可點元素 ≥44px、文字 ≥16px（淺色／深色）。
+
+### localStorage（`bsm.settings` 新欄位；`getSettings/saveSettings` 清理，舊資料缺欄位用預設）
+| 欄位 | 預設 | 清理 |
+| --- | --- | --- |
+| `pitch` | 0.9 | 數字夾限 0.5–1.5；非數字／null／布林 → 0.9 |
+| `pause` | 0.5（秒） | 夾限 0–3；非數字 → 0.5 |
+| `voiceZh` | `''` | 字串；去掉所有控制字元（含換行、C1）；trim；最長 300 |
+| `voiceEn` | `''` | 同上 |
+- 語音 id = `voiceURI`（iOS/macOS 為 `com.apple.voice…`、Chrome 為名稱）；沒有 voiceURI 時用 `name|lang`。`findVoice` 也接受 `name|lang`。
+- 已存的語音現在找不到時：選單顯示「自動」、播放用 `pickVoice`，**不清掉**已存值（語音可能稍後才載入）、不報錯。
+
+### `js/speech.js` 新增
+- `filterVoices(voices, lang)`：zh → 語言標籤開頭為 `zh`／`cmn`／`yue`（`_` 視同 `-`），排序 zh-TW（含 zh-Hant-TW、cmn-Hant-TW）→ 其他 Hant → zh-HK／yue → zh-CN／cmn／Hans → 其他；en → `en-*`，en-US → en-GB → 其他。同級保留裝置順序。
+- `voiceId`、`findVoice`、`voiceMatchesLang`。
+- `createVoiceLoader({synth, setTimeout, clearTimeout, interval=250, maxTries=12, onChange, onSettled})`：`start()` 先讀 `getVoices()`；監聽 `voiceschanged`（有 `addEventListener` 用它，否則串接原本的 `onvoiceschanged`）；清單為空時每 250ms 輪詢，最多 12 次（約 3 秒），取得後取消輪詢；逾時呼叫 `onSettled([])`。之後的 `voiceschanged` 仍會更新（例如使用者剛下載新語音）。`stop()` 移除監聽與計時器。
+- `createSpeaker`：`setPitch`（`u.pitch`）、`setPause`（秒）、`play(text, {lang, rate, pitch, pause, voice})`、`isWaiting()`；`setTimeout`/`clearTimeout` 可注入。
+  - speaker 自己的預設是 pitch 1、pause 0（等於舊行為，既有測試不變）；App 由 settings 傳入 0.9／0.5。
+  - 指定的 `voice` 若和故事語言不符（例如英文故事配中文語音），忽略並自動挑選。
+  - `splitChunks(text)` 回傳 `[{text, group}]`（陣列輸入 group = 元素索引；字串輸入 = 行索引）；`splitSentences` 改為 `splitChunks(...).map(text)`，輸出完全不變，`getQueue()`、`sentenceToItemMap`、`onProgress(index,total)` 行為不變。
+- 停頓：每句 `onend` 後等 `pause` 秒；該句是段落（項目）最後一句時等 `min(pause×2, 4)` 秒；最後一句不等。`stop()`／新的 `play()`／錯誤都會清掉計時器（不靠 generation 失效）。停頓期間按暫停：計時結束也不送下一句，`resume()` 才送；計時還沒結束就 resume，則照原計時送出。同一個 utterance 的 `onend` 重複觸發只算一次。
+
+### App 行為
+- 選單依「表單的故事語言」（`#story-lang`，跟隨介面時 = 介面語言）列出語音；切換介面語言或故事語言時重填並還原該語言的選擇。播放故事時依**故事本身的語言**取 `voiceZh` 或 `voiceEn`（所以開啟另一種語言的收藏也會用對的語音）。
+- 音高／停頓：拖動時即時套用（下一句生效），放開時存檔。
+
+### iOS / Safari 注意事項（限制，未能完全解決）
+- `getVoices()` 初次常為空、`voiceschanged` 不一定觸發 → 已用輪詢備援；約 3 秒仍沒有就顯示提示並維持自動模式。
+- 第一次 `speak()` 必須在使用者手勢內：「開始朗讀」「試聽」都是 click 直接呼叫。句間停頓之後的 `speak()` 是由計時器呼叫；iOS 在同一次朗讀工作階段中第一次手勢解鎖後通常允許，但無法保證所有版本都允許（若遇到第二句之後不念，可把停頓設為 0 秒當作備援）。
+- 鎖屏、切到背景、來電時 iOS 會暫停或中斷 Web Speech，回到頁面後不一定會自動續念；計時器在背景也可能被延後。這是平台限制，App 不嘗試繞過。
+- 增強版／高品質語音要使用者自己到「設定 › 輔助使用 › 朗讀內容 › 聲音」下載；下載後通常要重新整理頁面才會出現在清單。
+- `pitch` 在部分語音（尤其網路語音）可能被忽略。
+
+### 測試
+- 新增 `tests/voice.test.js`（15 項）：filterVoices 中／英、voiceId/findVoice、已存選擇還原與找不到退回自動、語言不符的 voice 被忽略、載入器（voiceschanged／無事件靠輪詢／3 秒逾時／已有清單不輪詢／無 synth）、pitch 套到 utterance、splitChunks 段落索引、句間／段落停頓（fake timer）、4 秒上限、pause 0、stop 清計時器、停頓中暫停→resume 才送、setPause 與錯誤清計時器。
+- `tests/storage.test.js`：新增 1 項（舊資料預設、夾限、id 清理）；既有「settings defaults」那項的預設物件 deepEqual 加上 4 個新欄位（新增欄位後必然要改）。
+- 共 103 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-a.txt`）。
+- WebKit 煙霧測試（假 speechSynthesis：600ms 後才有語音、完全不觸發事件）：輪詢載入後選單出現 zh-TW → zh-HK → zh-CN；選擇＋音高存檔、重新整理後還原；試聽與故事朗讀都用選到的語音與音高；英文介面選單只剩 en；360／375／390 無橫向溢出。
+
+### 本階段未做
+- 背景聲音、睡前模式、截圖重拍、README（之後階段）。

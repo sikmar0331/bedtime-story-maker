@@ -139,6 +139,10 @@
       panel: $('story-panel'), title: $('story-title'), body: $('story-body'), seed: $('story-seed'),
       artPlace: $('story-art-place'), artHero: $('story-art-hero'),
       rate: $('speech-rate'), rateValue: $('speech-rate-value'), rateLabel: $('speech-rate-label'),
+      pitch: $('speech-pitch'), pitchValue: $('speech-pitch-value'), pitchLabel: $('speech-pitch-label'),
+      pause: $('speech-pause'), pauseValue: $('speech-pause-value'), pauseLabel: $('speech-pause-label'),
+      voicePanel: $('voice-panel'), voiceSelect: $('voice-select'), voiceSelectLabel: $('voice-select-label'),
+      voiceNone: $('voice-none'), voiceTest: $('btn-voice-test'),
       unsupported: $('speech-unsupported'),
       favEmpty: $('fav-empty'), favList: $('fav-list'), clearFavs: $('btn-clear-favs'),
       aiEnable: $('ai-enable'), aiKey: $('ai-key'), aiModel: $('ai-model'),
@@ -154,7 +158,9 @@
       story: null,      // 目前顯示的故事 {title, paragraphs, seed, lang, params, source}
       readMap: null,    // 朗讀句子 → 段落
       aiBusy: false,
-      speechState: 'idle'
+      speechState: 'idle',
+      voices: [],          // 裝置上的全部語音（由 voiceLoader 更新）
+      voicesSettled: false // 已載入或輪詢逾時
     };
 
     // ---------- 小工具 ----------
@@ -251,13 +257,17 @@
       setText('btn-pause', 'btn.pause');
       setText('btn-resume', 'btn.resume');
       setText('btn-stop', 'btn.stop');
-      // 語速 label 內含 <output>，保留該節點
-      if (el.rateLabel) {
-        while (el.rateLabel.firstChild) el.rateLabel.removeChild(el.rateLabel.firstChild);
-        el.rateLabel.appendChild(document.createTextNode(t('speech.rate') + ' '));
-        if (el.rateValue) el.rateLabel.appendChild(el.rateValue);
-      }
+      // 滑桿 label 內含 <output>，保留該節點
+      setLabelWithOutput(el.rateLabel, t('speech.rate'), el.rateValue);
+      setLabelWithOutput(el.pitchLabel, t('speech.pitch'), el.pitchValue);
+      setLabelWithOutput(el.pauseLabel, t('speech.pause'), el.pauseValue);
+      setPauseDisplay(el.pause.value);
       setText('speech-unsupported', 'speech.unsupported');
+      setText('voice-summary', 'voice.summary');
+      setText('voice-hint', 'voice.hint');
+      setText('voice-none', 'voice.none');
+      setText('btn-voice-test', 'voice.test');
+      setText('speech-pause-hint', 'voice.pauseHint');
       setText('fav-heading', 'fav.title');
       setText('fav-empty', 'fav.empty');
       setText('btn-clear-favs', 'btn.clearAll');
@@ -270,6 +280,13 @@
       setText('btn-clear-key', 'btn.clearKey');
       setText('footer-license', 'footer.license');
       setText('footer-original', 'footer.original');
+    }
+
+    function setLabelWithOutput(label, text, output) {
+      if (!label) return;
+      while (label.firstChild) label.removeChild(label.firstChild);
+      label.appendChild(document.createTextNode(text + ' '));
+      if (output) label.appendChild(output);
     }
 
     function updateNameHint() {
@@ -441,7 +458,7 @@
       if (!state.story || !speaker.supported) return;
       // 索引 0 = 標題（空字串不會產生句子），之後依序是各段落
       var items = [state.story.title || ''].concat(state.story.paragraphs);
-      var res = speaker.play(items, { lang: state.story.lang, rate: Speech.clampRate(el.rate.value) });
+      var res = speaker.play(items, speechOpts(state.story.lang));
       if (!res || !res.ok) return;
       state.readMap = sentenceToItemMap(items, Speech.splitSentences, res.chunks);
       if (!res.voiceFound) {
@@ -452,6 +469,80 @@
 
     function setRateDisplay(r) {
       if (el.rateValue) el.rateValue.textContent = Number(r).toFixed(2);
+    }
+    function setPitchDisplay(p) {
+      if (el.pitchValue) el.pitchValue.textContent = Number(p).toFixed(2);
+    }
+    function setPauseDisplay(sec) {
+      if (el.pauseValue) el.pauseValue.textContent = t('speech.pauseValue', { s: Speech.clampPause(sec).toFixed(2) });
+    }
+
+    // ---------- 語音選單 ----------
+    // 選單依「表單上的故事語言」列出語音；中文、英文各記一個選擇（voiceZh / voiceEn）。
+    function voiceKey(lang) { return lang === 'en' ? 'voiceEn' : 'voiceZh'; }
+    function currentVoices() {
+      if (!state.voices.length && speaker.supported) state.voices = speaker.getVoices().slice();
+      return state.voices;
+    }
+    function voicesFor(lang) {
+      return Speech.filterVoices(currentVoices(), Speech.speechLang(lang));
+    }
+    // 已存選擇 → voice 物件；沒選或找不到 → null（= 自動挑選）
+    function savedVoice(lang) {
+      var id = settings[voiceKey(lang)];
+      return id ? Speech.findVoice(voicesFor(lang), id) : null;
+    }
+    function voiceOptionText(v) {
+      var text = String(v.name || '?') + ' (' + String(v.lang || '') + ')';
+      if (v.localService === true) text += ' · ' + t('voice.local');
+      else if (v.localService === false) text += ' · ' + t('voice.remote');
+      return text;
+    }
+    function fillVoiceSelect() {
+      var lang = effectiveStoryLang();
+      var sel = el.voiceSelect;
+      var list = voicesFor(lang);
+      el.voiceSelectLabel.textContent = t('voice.label', { lang: t(lang === 'en' ? 'lang.en' : 'lang.zh') });
+      while (sel.firstChild) sel.removeChild(sel.firstChild);
+      var auto = document.createElement('option');
+      auto.value = '';
+      auto.textContent = t('voice.auto');
+      sel.appendChild(auto);
+      var seen = {};
+      list.forEach(function (v) {
+        var id = Speech.voiceId(v);
+        if (!id || seen[id]) return;
+        seen[id] = true;
+        var o = document.createElement('option');
+        o.value = id;
+        o.textContent = voiceOptionText(v);
+        sel.appendChild(o);
+      });
+      // 還原已存選擇；目前找不到就顯示自動（不清掉設定，語音之後可能才載入）
+      var chosen = savedVoice(lang);
+      sel.value = chosen ? Speech.voiceId(chosen) : '';
+      if (sel.selectedIndex < 0) sel.value = '';
+      el.voiceNone.hidden = !speaker.supported || list.length > 0 || !state.voicesSettled;
+      sel.disabled = !speaker.supported;
+      el.voiceTest.disabled = !speaker.supported;
+    }
+
+    function speechOpts(lang) {
+      return {
+        lang: lang,
+        rate: Speech.clampRate(el.rate.value),
+        pitch: Storage.clampPitch(el.pitch.value),
+        pause: Storage.clampPause(el.pause.value),
+        voice: savedVoice(lang)
+      };
+    }
+
+    // 試聽：用目前選單語言、語音、音高、語速唸一句（由點擊觸發，符合 iOS 手勢要求）
+    function testVoice() {
+      if (!speaker.supported) return;
+      var lang = effectiveStoryLang();
+      state.readMap = null;
+      speaker.play(I18n.t('voice.sample', null, lang), speechOpts(lang));
     }
 
     // ---------- 收藏 ----------
@@ -591,6 +682,7 @@
       el.uiLang.value = I18n.getLang();
       fillOptions();
       applyStaticText();
+      fillVoiceSelect();
       renderFavorites();
       if (state.story) {
         renderSeedLine();
@@ -613,9 +705,26 @@
     speaker.setRate(settings.rate);
     setRateDisplay(settings.rate);
 
+    el.pitch.value = String(settings.pitch);
+    speaker.setPitch(settings.pitch);
+    setPitchDisplay(settings.pitch);
+    el.pause.value = String(settings.pause);
+    speaker.setPause(settings.pause);
+    setPauseDisplay(settings.pause);
+
     el.unsupported.hidden = speaker.supported;
+    fillVoiceSelect();
     if (speaker.supported) {
-      speaker.getVoices(); // 部分瀏覽器第一次呼叫才開始載入 voice 清單
+      // 語音清單可能一開始是空的：監聽 voiceschanged＋輪詢備援（iOS）
+      var voiceLoader = Speech.createVoiceLoader({
+        synth: g.speechSynthesis,
+        onChange: function (voices) { state.voices = voices; fillVoiceSelect(); },
+        onSettled: function (voices) { state.voices = voices; state.voicesSettled = true; fillVoiceSelect(); }
+      });
+      voiceLoader.start();
+    } else {
+      state.voicesSettled = true;
+      fillVoiceSelect();
     }
     updateSpeechButtons();
 
@@ -682,6 +791,30 @@
       settings = store.saveSettings({ rate: Speech.clampRate(el.rate.value) });
     });
 
+    el.pitch.addEventListener('input', function () {
+      var p = Storage.clampPitch(el.pitch.value);
+      speaker.setPitch(p);
+      setPitchDisplay(p);
+    });
+    el.pitch.addEventListener('change', function () {
+      settings = store.saveSettings({ pitch: Storage.clampPitch(el.pitch.value) });
+    });
+    el.pause.addEventListener('input', function () {
+      var sec = Storage.clampPause(el.pause.value);
+      speaker.setPause(sec);
+      setPauseDisplay(sec);
+    });
+    el.pause.addEventListener('change', function () {
+      settings = store.saveSettings({ pause: Storage.clampPause(el.pause.value) });
+    });
+
+    el.voiceSelect.addEventListener('change', function () {
+      var patch = {};
+      patch[voiceKey(effectiveStoryLang())] = el.voiceSelect.value;
+      settings = store.saveSettings(patch);
+    });
+    el.voiceTest.addEventListener('click', testVoice);
+
     el.uiLang.addEventListener('change', function () {
       settings = store.saveSettings({ uiLang: el.uiLang.value });
       applyUiLang(settings.uiLang);
@@ -690,6 +823,7 @@
       var v = el.storyLang.value;
       settings = store.saveSettings({ storyLang: v === 'zh-TW' || v === 'en' ? v : null });
       updateNameHint();
+      fillVoiceSelect();
     });
 
     [el.type, el.place].forEach(function (s) {

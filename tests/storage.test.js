@@ -74,7 +74,7 @@ test('favorites list is capped', () => {
 
 test('settings defaults, save, merge, rate clamp and broken JSON', () => {
   const { mem, store } = setup();
-  assert.deepEqual(store.getSettings(), { uiLang: 'zh-TW', storyLang: null, rate: 1, lastParams: null });
+  assert.deepEqual(store.getSettings(), { uiLang: 'zh-TW', storyLang: null, rate: 1, pitch: 0.9, pause: 0.5, voiceZh: '', voiceEn: '', lastParams: null });
   store.saveSettings({ uiLang: 'en' });
   store.saveSettings({ rate: 5 });
   const s = store.getSettings();
@@ -117,4 +117,48 @@ test('without injected storage and no localStorage, falls back to memory', () =>
   const store = Storage.createStore();
   assert.ok(store.addFavorite(Story.generateStory({ seed: 1 })));
   assert.equal(store.getFavorites().length, 1);
+});
+
+// ----- 階段 A：語音／音高／停頓 -----
+test('voice, pitch and pause settings: defaults for old data, clamping, cleaning', () => {
+  const { mem, store } = setup();
+  // 舊資料：只有既有欄位
+  mem.setItem('bsm.settings', JSON.stringify({ uiLang: 'en', storyLang: null, rate: 0.8, lastParams: null }));
+  const old = store.getSettings();
+  assert.equal(old.uiLang, 'en');
+  assert.equal(old.rate, 0.8);
+  assert.equal(old.pitch, 0.9);
+  assert.equal(old.pause, 0.5);
+  assert.equal(old.voiceZh, '');
+  assert.equal(old.voiceEn, '');
+
+  // 夾限
+  assert.equal(store.saveSettings({ pitch: 9 }).pitch, 1.5);
+  assert.equal(store.saveSettings({ pitch: 0.1 }).pitch, 0.5);
+  assert.equal(store.saveSettings({ pitch: '1.1' }).pitch, 1.1);
+  assert.equal(store.saveSettings({ pitch: 'abc' }).pitch, 0.9);
+  assert.equal(store.saveSettings({ pause: -1 }).pause, 0);
+  assert.equal(store.saveSettings({ pause: 10 }).pause, 3);
+  assert.equal(store.saveSettings({ pause: 1.25 }).pause, 1.25);
+  assert.equal(store.saveSettings({ pause: null }).pause, 0.5);
+  assert.equal(store.saveSettings({ pause: true }).pause, 0.5);
+
+  // 語音 id：字串、去控制字元（含換行）、trim、長度上限
+  const s1 = store.saveSettings({ voiceZh: ' com.apple.voice.compact.zh-TW.Meijia\n\u0000 ', voiceEn: 'Samantha|en-US' });
+  assert.equal(s1.voiceZh, 'com.apple.voice.compact.zh-TW.Meijia');
+  assert.equal(s1.voiceEn, 'Samantha|en-US');
+  assert.equal(store.saveSettings({ voiceEn: 42 }).voiceEn, '');
+  assert.equal(store.saveSettings({ voiceZh: 'x'.repeat(1000) }).voiceZh.length, Storage.MAX_VOICE_ID);
+  // 另一個欄位不受影響
+  assert.equal(store.getSettings().voiceEn, '');
+  assert.equal(store.getSettings().pause, 0.5, 'last saved value (true → default)');
+
+  // 直接寫壞值進 storage，讀取時也要清理
+  mem.setItem('bsm.settings', JSON.stringify({ pitch: 'loud', pause: 99, voiceZh: { a: 1 }, voiceEn: 'A\u0007B' }));
+  const bad = store.getSettings();
+  assert.equal(bad.pitch, 0.9);
+  assert.equal(bad.pause, 3);
+  assert.equal(bad.voiceZh, '');
+  assert.equal(bad.voiceEn, 'AB');
+  assert.ok(Object.keys(mem._dump()).every((k) => k.startsWith('bsm.')));
 });

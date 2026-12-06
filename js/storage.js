@@ -16,11 +16,20 @@
   var MAX_TEXT = 2000;
   var RATE_MIN = 0.7;
   var RATE_MAX = 1.2;
+  var PITCH_MIN = 0.5;
+  var PITCH_MAX = 1.5;
+  var PAUSE_MIN = 0;   // 句間停頓（秒）
+  var PAUSE_MAX = 3;
+  var MAX_VOICE_ID = 300;
 
   var DEFAULT_SETTINGS = {
     uiLang: 'zh-TW',
     storyLang: null, // null = 跟隨介面語言
     rate: 1,
+    pitch: 0.9,      // 略低，較適合睡前
+    pause: 0.5,      // 句間停頓（秒）；段落之間 ×2
+    voiceZh: '',     // 中文故事選的語音 id（voiceURI 或 name|lang）；'' = 自動挑選
+    voiceEn: '',     // 英文故事選的語音 id
     lastParams: null
   };
   var DEFAULT_AI = { enabled: false, apiKey: '', model: '' };
@@ -66,6 +75,22 @@
     var n = Number(r);
     if (!isFinite(n)) return DEFAULT_SETTINGS.rate;
     return Math.min(RATE_MAX, Math.max(RATE_MIN, n));
+  }
+
+  function clampNum(v, min, max, def) {
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return def;
+    var n = Number(v);
+    if (!isFinite(n)) return def;
+    return Math.min(max, Math.max(min, n));
+  }
+  function clampPitch(p) { return clampNum(p, PITCH_MIN, PITCH_MAX, DEFAULT_SETTINGS.pitch); }
+  function clampPause(s) { return clampNum(s, PAUSE_MIN, PAUSE_MAX, DEFAULT_SETTINGS.pause); }
+
+  // 語音 id：字串、去掉所有控制字元（含換行）、trim、長度上限
+  function cleanVoiceId(v) {
+    if (typeof v !== 'string') return '';
+    var s = v.replace(/[\u0000-\u001F\u007F-\u009F]/g, '').trim();
+    return s.length > MAX_VOICE_ID ? s.slice(0, MAX_VOICE_ID) : s;
   }
 
   function sanitizeParams(p) {
@@ -194,6 +219,10 @@
         uiLang: normLang(s.uiLang || DEFAULT_SETTINGS.uiLang),
         storyLang: s.storyLang == null ? null : normLang(s.storyLang),
         rate: clampRate(s.rate == null ? DEFAULT_SETTINGS.rate : s.rate),
+        pitch: clampPitch(s.pitch),
+        pause: clampPause(s.pause),
+        voiceZh: cleanVoiceId(s.voiceZh),
+        voiceEn: cleanVoiceId(s.voiceEn),
         lastParams: s.lastParams && typeof s.lastParams === 'object' ? sanitizeParams(s.lastParams) : null
       };
     }
@@ -204,6 +233,10 @@
         uiLang: normLang(next.uiLang),
         storyLang: next.storyLang == null ? null : normLang(next.storyLang),
         rate: clampRate(next.rate),
+        pitch: clampPitch(next.pitch),
+        pause: clampPause(next.pause),
+        voiceZh: cleanVoiceId(next.voiceZh),
+        voiceEn: cleanVoiceId(next.voiceEn),
         lastParams: next.lastParams ? sanitizeParams(next.lastParams) : null
       };
       writeJSON(KEYS.settings, clean);
@@ -256,11 +289,19 @@
     MAX_FAVORITES: MAX_FAVORITES,
     RATE_MIN: RATE_MIN,
     RATE_MAX: RATE_MAX,
+    PITCH_MIN: PITCH_MIN,
+    PITCH_MAX: PITCH_MAX,
+    PAUSE_MIN: PAUSE_MIN,
+    PAUSE_MAX: PAUSE_MAX,
+    MAX_VOICE_ID: MAX_VOICE_ID,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     DEFAULT_AI: DEFAULT_AI,
     createStore: createStore,
     createMemoryStorage: createMemoryStorage,
     sanitizeFavorite: sanitizeFavorite,
-    clampRate: clampRate
+    clampRate: clampRate,
+    clampPitch: clampPitch,
+    clampPause: clampPause,
+    cleanVoiceId: cleanVoiceId
   };
 });

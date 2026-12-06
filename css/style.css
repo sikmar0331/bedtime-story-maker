@@ -628,6 +628,33 @@ input[type="range"]::-moz-range-thumb {
   padding-right: 10px;
 }
 
+/* 朗讀與聲音設定（收合） */
+.voice-panel {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--secondary-border);
+  background: var(--card-bg);
+  min-width: 0;
+}
+
+.voice-panel > .voice-summary {
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.voice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 12px 14px;
+  min-width: 0;
+}
+
+.voice-content select {
+  text-overflow: ellipsis;
+}
+
 /* 朗讀中：微微發光 */
 #story-panel.is-playing,
 body.is-playing #story-panel {
@@ -718,7 +745,8 @@ body.is-playing .speech-bar {
   padding: 0;
 }
 
-.ai-summary {
+.ai-summary,
+.voice-summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -731,11 +759,13 @@ body.is-playing .speech-bar {
   border-radius: var(--radius);
 }
 
-.ai-summary::-webkit-details-marker {
+.ai-summary::-webkit-details-marker,
+.voice-summary::-webkit-details-marker {
   display: none;
 }
 
-.ai-summary::before {
+.ai-summary::before,
+.voice-summary::before {
   content: "▸";
   display: inline-block;
   width: 1em;
@@ -743,7 +773,8 @@ body.is-playing .speech-bar {
   transition: transform 0.15s ease;
 }
 
-.ai-card[open] > .ai-summary::before {
+.ai-card[open] > .ai-summary::before,
+.voice-summary::before {
   transform: rotate(90deg);
 }
 
@@ -801,7 +832,8 @@ select:focus-visible {
   border-color: var(--focus);
 }
 
-.ai-summary:focus-visible {
+.ai-summary:focus-visible,
+.voice-summary:focus-visible {
   outline-offset: -3px;
 }
 
