@@ -240,3 +240,61 @@
 
 ### 本階段未做
 - 背景聲音、睡前模式、截圖重拍、README（之後階段）。
+
+## 階段 B：背景聲音（Web Audio 現場合成）— ✅ 完成（2026-12-06）
+
+### 新模組 `js/ambient.js`（UMD，全域 `BSMAmbient`）
+- `createAmbient({AudioContext, now, setTimer, clearTimer, random, volume, onChange})`；全部可注入。沒傳 `AudioContext` 時用 `window.AudioContext || window.webkitAudioContext`（傳 `null` = 不支援）。
+- 方法：`isSupported`、`unlock`（**唯一會建立 AudioContext 的地方**；同步建立後 `resume()`，回傳 Promise `{ok, state|error}`）、`resume`（只恢復既有 context，不建立）、`start(kind)`（`rain`/`ocean`/`white`；`off`/`none` = 停止；未 unlock 回傳 `{ok:false, error:'locked'}`）、`stop({fadeSeconds=1.5})`、`fadeOutAndStop(sec)`、`setVolume(0–1)`、`getState()`（`{kind, volume, playing, fading, contextState, tail, supported, unlocked}`）、`scheduleTail(5|10|20, {fadeSeconds=25})`（其他值回傳 `bad-minutes`，沒在播回傳 `not-playing`）、`cancelTail`、`onChange`（= `onStateChange`，回傳取消訂閱函式）、`destroy`。
+- 不使用音檔、fetch、`<audio>`、AudioWorklet、ConstantSourceNode、MediaElementSource；只用 `createGain`、`createBiquadFilter`、`createBufferSource`、`createBuffer`、`createOscillator`。
+
+### 合成方式（全部自行實作）
+- 雜訊 buffer（每個 context 產生一次並快取）：白噪音 3 秒（`random()*2-1`）、粉紅 3.5 秒（Paul Kellet 濾波近似）、棕色 4 秒（白噪音漏積分）。為了循環無接縫，多產生 0.25 秒並以等功率交叉淡化疊回開頭（循環點接回連續的原始樣本），再峰值正規化到 0.9。`AudioBufferSourceNode.loop = true`，兩層用同一 buffer 時以隨機起點錯開。
+- **白噪音**：白噪音 ×0.25 ＋ 粉紅 ×0.8 → 低通 5.5kHz（比純白噪音柔和）。
+- **雨聲**：粉紅 → 高通 650Hz → 低通 6.5kHz 的「沙沙」雨幕；另以 `setTimer` 每 70–300ms 隨機排一個「滴答」：45ms 雜訊 burst（1ms 起音＋快速指數衰減，預先算好的共用 buffer）→ 帶通 1.5–4kHz（Q 1.2）→ 很小的增益（0.04–0.14），隨機 playbackRate。
+- **海浪**：棕色雜訊 → 低通（500Hz ± 450Hz）＋少量粉紅「浪花」（低通 1.4kHz）→ swell gain（0.55 ± 0.47）。兩個 OscillatorNode LFO（約 0.08–0.11Hz 與 0.12–0.15Hz）經 GainNode 接到 swell 的 `gain` 與低通的 `frequency`；每 15–25 秒用 `setTargetAtTime` 讓 LFO 頻率 ±15% 緩慢漂移（不建立新節點）。
+- 路徑：各聲音鏈 → 鏈輸出 gain（淡入／淡出用 `linearRampToValueAtTime`）→ master gain（= 音量 × **上限 0.6**；音量改變用 `setTargetAtTime`，時間常數 0.08 秒）→ destination。預設音量 0.35。切換種類：舊鏈 1.5 秒淡出、新鏈 1.5 秒淡入（交叉淡化）。
+
+### 節點管理
+- 每條鏈記錄自己建立的所有節點與計時器；淡出結束（`fade + 150ms` 的計時器）時所有 source／oscillator `stop()`、所有節點 `disconnect()`、清掉鏈的計時器。
+- 雨滴：每組 3 個節點（source、bandpass、gain），`onended` 或保險計時器（任一先到）立即 disconnect；同時存在最多 8 組，淡出中不再排新雨滴。
+- `unlock()` 時在手勢內播放 1 個樣本的靜音 buffer（舊版 iOS 解鎖技巧），250ms 後 disconnect。
+- 測試以 fake context 模擬 20 分鐘雨聲（> 1000 個雨滴）：存活節點與計時器數量不增加；海浪 20 分鐘不建立任何新節點；停止後只剩 master。
+
+### UI（`index.html`，`#speech-bar` 內、`#voice-panel` 下方的另一個 `<details>`）
+- `#ambient-panel`（`#ambient-summary`「背景聲音」/ "Background sounds"，預設收合；沿用 `.voice-panel` 樣式）：
+  - `#ambient-kind`（關閉／雨聲／海浪／白噪音），`#ambient-volume`（0–1 / 0.05，`#ambient-volume-value` 顯示百分比），`#ambient-tail`（不繼續／5／10／20 分鐘）＋ `#ambient-tail-hint`，`#btn-ambient`（「播放背景聲音」⇄「停止背景聲音」，`aria-pressed`），`#ambient-hint`（iPhone 說明），`#ambient-unsupported`（不支援時顯示）。
+- 選單選項的文字由 JS 依介面語言重填（`ambient.kind.*`、`ambient.tail.*`）。
+- **CSS 修正**：原本 `.voice-summary::before { transform: rotate(90deg) }` 讓「朗讀與聲音設定」的箭頭不論開合都朝下；改為 `.voice-panel[open] > .voice-summary::before`（兩個 details 共用）。
+
+### 行為
+- 頁面載入**永遠不出聲**、不建立 AudioContext（只還原選項與音量）。
+- `#btn-ambient` 點擊：在播 → 1.5 秒淡出停止；沒在播 → 已選種類就 `unlock()` + `start()`，選「關閉」時提示先選種類。
+- `#btn-play`（開始朗讀）點擊：若已選種類且背景聲音沒在播，同一個點擊內 `unlock()` + `start()`；已在播就只 `resume()`（處理 suspended／interrupted）；一律取消延長播放。`#btn-resume` 也會 `resume()` 既有 context。計時器、載入、選單 change 等非點擊路徑都不會建立 context（測試靜態檢查：`unlock(` 只出現在 `startAmbientFromGesture`，它只被 `onAmbientButton` 與 `playStory` 內的 `ambientWithStory` 呼叫，這兩者只綁在 click）。
+- 在播時改種類 → 交叉淡化切換；改成「關閉」→ 停止。沒在播時改種類只存設定。
+- 故事念完（speaker `ended`，且念的是故事不是試聽）：延長 > 0 → `scheduleTail(n)`，期滿 25 秒淡出；延長 = 0 → 4 秒淡出。淡出完成時 `#status` 顯示「背景聲音已淡出結束」。使用者按朗讀的「停止」不影響背景聲音。
+- `resume()` 被瀏覽器拒絕時（例如 headless WebKit 沒有音訊裝置）：立即停止、按鈕回到「播放」，顯示「沒有啟動成功，請再點一次」。
+- `pagehide` → `destroy()`（停止、清計時器、`close()` context）；回到頁面後要再點一次才會出聲。
+
+### localStorage：獨立 key `bsm.ambient`（不併入 `bsm.settings`，舊的 settings 結構與測試不受影響）
+| 欄位 | 預設 | 清理 |
+| --- | --- | --- |
+| `ambientKind` | `'off'` | 只接受 `off`/`rain`/`ocean`/`white` |
+| `ambientVolume` | 0.35 | 數字夾限 0–1；非數字／null／布林 → 0.35 |
+| `ambientTail` | 0 | 只接受 0／5／10／20（字串數字可），其他 → 0 |
+
+### iOS / Safari 限制（未能完全解決，請實機確認）
+- AudioContext 只能在使用者點擊時建立／恢復；第一次一定要點「播放背景聲音」或「開始朗讀」。
+- 鎖定螢幕、切到其他 App、來電時，系統通常會暫停或中斷 Web Audio（`state` 變成 `suspended` 或 `interrupted`），回到頁面後不一定自動恢復；再點一次播放鍵或背景聲音按鈕會嘗試 `resume()`。背景中計時器也可能被延後，所以延長播放的「N 分鐘」在背景下不保證準時。
+- 靜音（響鈴／靜音）開關：iOS 上 Web Audio **可能**會被靜音開關靜音（各 iOS 版本與 Safari 設定的行為不同，例如是否與 `<audio>`／語音朗讀一致並不確定）；本專案沒有做任何繞過，建議實機確認：若開了靜音開關卻聽不到背景聲音，請關閉靜音開關。
+- 背景聲音與 speechSynthesis 同時播放時，iOS 是否會壓低（ducking）其中一個聲音依系統而定，未驗證。
+- headless WebKit 測試環境中 `resume()` 會以 `InvalidStateError` 拒絕（沒有音訊輸出），所以瀏覽器煙霧測試用 stub 讓 `resume` 成功才走完整播放路徑；實際出聲品質（音色、音量平衡）只能由人耳在實機確認。
+
+### 測試
+- 新增 `tests/ambient.test.js`（28 項）：fake AudioContext（記錄節點、AudioParam 呼叫、state、resume/close、可推進 currentTime 並觸發 `onended`）＋ fake timer。涵蓋：未 unlock 不建立 context；unlock 同步建立並 resume；interrupted/suspended 再 resume；master 上限；三種聲音的節點（loop BufferSource、Biquad、Gain、海浪兩個 LFO → Gain → AudioParam）與淡入；切換時舊鏈淡出後 stop + disconnect；同種類 no-op、off/none；音量夾限與 `setTargetAtTime`；tail 只收 5/10/20、期滿前仍播、期滿淡出並停止、cancelTail／stop 取消；fadeOutAndStop；20 分鐘雨滴無洩漏、海浪無新節點、快速切換 60 次無殘留；不支援時 no-op；webkitAudioContext 後備；destroy；onChange；loop 接縫與峰值；粉紅／棕色比白噪音柔和；storage 預設與清理；靜態掃描（無 fetch／XHR／`new Audio(`／`<audio`／音檔副檔名／`import(`／URL／worklet；index.html 無 `<audio`、無 `media-src`、CSP 一字不差、script 順序）；i18n key；app.js 只在 click 內 unlock、啟動區不出聲、不支援時停用控制項、pagehide destroy、故事結束的處理。
+- 以突變檢查確認測試有效：拿掉雨滴 gain 的 disconnect → 洩漏測試失敗；在非 click 路徑呼叫 unlock → 手勢測試失敗。
+- 共 131 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-b.txt`）。
+- WebKit 煙霧測試（只連 127.0.0.1；360／375／390 × 淺色／深色）：載入與改選單時 AudioContext 建立數 0、點按鈕後 1；播放／切換／停止的狀態文字與按鈕文字正確；重新整理後還原「海浪」但不出聲；面板內可點元素最小 44px、文字最小 16px、無橫向溢出；pageerror／console error 0。假 speechSynthesis 念完故事：延長 0 → 「朗讀完畢。背景聲音會在幾秒內淡出。」約 4 秒後「背景聲音已淡出結束」；延長 5 → 「會再播 5 分鐘」且仍在播。移除 AudioContext 時四個控制項停用、顯示不支援說明，朗讀照常。
+
+### 本階段未做
+- 睡前模式、截圖重拍、README（之後階段）。

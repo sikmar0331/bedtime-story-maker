@@ -10,7 +10,7 @@
   'use strict';
 
   var PREFIX = 'bsm.';
-  var KEYS = { favorites: 'favorites', settings: 'settings', ai: 'ai' };
+  var KEYS = { favorites: 'favorites', settings: 'settings', ai: 'ai', ambient: 'ambient' };
   var MAX_FAVORITES = 100;
   var MAX_PARAGRAPHS = 30;
   var MAX_TEXT = 2000;
@@ -33,6 +33,10 @@
     lastParams: null
   };
   var DEFAULT_AI = { enabled: false, apiKey: '', model: '' };
+  // 背景聲音（獨立 key bsm.ambient）。預設關閉：頁面載入時永遠不自動出聲。
+  var AMBIENT_KINDS = ['off', 'rain', 'ocean', 'white'];
+  var AMBIENT_TAILS = [0, 5, 10, 20];
+  var DEFAULT_AMBIENT = { ambientKind: 'off', ambientVolume: 0.35, ambientTail: 0 };
 
   function createMemoryStorage() {
     var data = {};
@@ -91,6 +95,17 @@
     if (typeof v !== 'string') return '';
     var s = v.replace(/[\u0000-\u001F\u007F-\u009F]/g, '').trim();
     return s.length > MAX_VOICE_ID ? s.slice(0, MAX_VOICE_ID) : s;
+  }
+
+  function cleanAmbient(a) {
+    a = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+    var kind = AMBIENT_KINDS.indexOf(a.ambientKind) !== -1 ? a.ambientKind : DEFAULT_AMBIENT.ambientKind;
+    var tail = typeof a.ambientTail === 'boolean' || a.ambientTail === null || a.ambientTail === '' ? NaN : Number(a.ambientTail);
+    return {
+      ambientKind: kind,
+      ambientVolume: clampNum(a.ambientVolume, 0, 1, DEFAULT_AMBIENT.ambientVolume),
+      ambientTail: AMBIENT_TAILS.indexOf(tail) !== -1 ? tail : DEFAULT_AMBIENT.ambientTail
+    };
   }
 
   function sanitizeParams(p) {
@@ -269,6 +284,17 @@
       return saveAISettings({ apiKey: '' });
     }
 
+    // ----- 背景聲音設定 -----
+    function getAmbientSettings() {
+      return cleanAmbient(readJSON(KEYS.ambient));
+    }
+
+    function saveAmbientSettings(patch) {
+      var clean = cleanAmbient(Object.assign(getAmbientSettings(), patch && typeof patch === 'object' ? patch : {}));
+      writeJSON(KEYS.ambient, clean);
+      return clean;
+    }
+
     return {
       getFavorites: getFavorites,
       getFavorite: getFavorite,
@@ -279,7 +305,9 @@
       saveSettings: saveSettings,
       getAISettings: getAISettings,
       saveAISettings: saveAISettings,
-      clearAIKey: clearAIKey
+      clearAIKey: clearAIKey,
+      getAmbientSettings: getAmbientSettings,
+      saveAmbientSettings: saveAmbientSettings
     };
   }
 
@@ -296,6 +324,10 @@
     MAX_VOICE_ID: MAX_VOICE_ID,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     DEFAULT_AI: DEFAULT_AI,
+    DEFAULT_AMBIENT: DEFAULT_AMBIENT,
+    AMBIENT_KINDS: AMBIENT_KINDS,
+    AMBIENT_TAILS: AMBIENT_TAILS,
+    cleanAmbient: cleanAmbient,
     createStore: createStore,
     createMemoryStorage: createMemoryStorage,
     sanitizeFavorite: sanitizeFavorite,

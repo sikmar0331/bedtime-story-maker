@@ -1,6 +1,6 @@
 /*
  * UI 綁定 — UI bindings (classic script).
- * 依賴全域：BSMStory、BSMStoryData、BSMI18n、BSMStorage、BSMSpeech、BSMAI。
+ * 依賴全域：BSMStory、BSMStoryData、BSMI18n、BSMStorage、BSMSpeech、BSMAI；BSMAmbient（背景聲音，選用）。
  *
  * 安全：故事、名字、收藏、AI 回傳等內容一律用 textContent / createElement 放進 DOM，
  * 本檔不使用任何會解析 HTML 字串的 DOM API。圖片路徑只用 listOptions() 內的 id 組成。
@@ -143,6 +143,9 @@
       pause: $('speech-pause'), pauseValue: $('speech-pause-value'), pauseLabel: $('speech-pause-label'),
       voicePanel: $('voice-panel'), voiceSelect: $('voice-select'), voiceSelectLabel: $('voice-select-label'),
       voiceNone: $('voice-none'), voiceTest: $('btn-voice-test'),
+      ambientKind: $('ambient-kind'), ambientVolume: $('ambient-volume'), ambientVolumeValue: $('ambient-volume-value'),
+      ambientVolumeLabel: $('ambient-volume-label'), ambientTail: $('ambient-tail'), ambientBtn: $('btn-ambient'),
+      ambientUnsupported: $('ambient-unsupported'),
       unsupported: $('speech-unsupported'),
       favEmpty: $('fav-empty'), favList: $('fav-list'), clearFavs: $('btn-clear-favs'),
       aiEnable: $('ai-enable'), aiKey: $('ai-key'), aiModel: $('ai-model'),
@@ -153,12 +156,14 @@
     var OPTIONS = Story.listOptions();
     var store = Storage.createStore();
     var settings = store.getSettings();
+    var ambientSettings = store.getAmbientSettings();
 
     var state = {
       story: null,      // 目前顯示的故事 {title, paragraphs, seed, lang, params, source}
       readMap: null,    // 朗讀句子 → 段落
       aiBusy: false,
       speechState: 'idle',
+      storyReading: false, // 正在念的是故事（不是試聽）
       voices: [],          // 裝置上的全部語音（由 voiceLoader 更新）
       voicesSettled: false // 已載入或輪詢逾時
     };
@@ -268,6 +273,15 @@
       setText('voice-none', 'voice.none');
       setText('btn-voice-test', 'voice.test');
       setText('speech-pause-hint', 'voice.pauseHint');
+      setText('ambient-summary', 'ambient.summary');
+      setText('ambient-kind-label', 'ambient.kindLabel');
+      setLabelWithOutput(el.ambientVolumeLabel, t('ambient.volume'), el.ambientVolumeValue);
+      setText('ambient-tail-label', 'ambient.tailLabel');
+      setText('ambient-tail-hint', 'ambient.tailHint');
+      setText('ambient-hint', 'ambient.hint');
+      setText('ambient-unsupported', 'ambient.unsupported');
+      fillAmbientSelects();
+      updateAmbientUi();
       setText('fav-heading', 'fav.title');
       setText('fav-empty', 'fav.empty');
       setText('btn-clear-favs', 'btn.clearAll');
@@ -411,6 +425,123 @@
       onError: function () { setStatus(t('speech.error')); }
     });
 
+    // ---------- 背景聲音 ----------
+    // AudioContext 只在使用者點擊（btn-ambient、btn-play）時由 startAmbientFromGesture() 建立／恢復。
+    var AmbientMod = g.BSMAmbient;
+    var ambient = AmbientMod ? AmbientMod.createAmbient({ volume: ambientSettings.ambientVolume }) : null;
+    var ambientOk = !!(ambient && ambient.isSupported());
+    var AMBIENT_END_FADE = 4;      // 故事念完、不延長時：4 秒內淡出
+    var ambientAutoFade = false;   // 目前的淡出是自動的（故事結束／延長期滿），結束時要回報
+    var ambientUserAction = false; // 使用者自己按停止／改成關閉
+    var ambientPrev = null;
+
+    // 兩句狀態接在一起：前一句沒有句尾標點時補上（中文「。」，英文「. 」）
+    function joinStatus(a, b) {
+      if (/[。！？.!?]$/.test(a)) return a + (uiLang() === 'en' ? ' ' : '') + b;
+      return a + (uiLang() === 'en' ? '. ' : '。') + b;
+    }
+    function ambientKindLabel(kind) { return t('ambient.kind.' + kind); }
+
+    function fillPlainSelect(select, pairs, value) {
+      while (select.firstChild) select.removeChild(select.firstChild);
+      pairs.forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p[0];
+        o.textContent = p[1];
+        select.appendChild(o);
+      });
+      select.value = value;
+    }
+    function fillAmbientSelects() {
+      fillPlainSelect(el.ambientKind, Storage.AMBIENT_KINDS.map(function (k) { return [k, ambientKindLabel(k)]; }),
+        ambientSettings.ambientKind);
+      fillPlainSelect(el.ambientTail, Storage.AMBIENT_TAILS.map(function (n) {
+        return [String(n), n ? t('ambient.tail.minutes', { n: n }) : t('ambient.tail.none')];
+      }), String(ambientSettings.ambientTail));
+    }
+    function setAmbientVolumeDisplay(v) {
+      if (el.ambientVolumeValue) el.ambientVolumeValue.textContent = Math.round(Number(v) * 100) + '%';
+    }
+    function updateAmbientUi() {
+      var playing = !!(ambientOk && ambient.getState().playing);
+      el.ambientBtn.textContent = playing ? t('ambient.stop') : t('ambient.play');
+      el.ambientBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      // 不支援 Web Audio：停用控制項並顯示說明
+      el.ambientBtn.disabled = !ambientOk;
+      el.ambientKind.disabled = !ambientOk;
+      el.ambientVolume.disabled = !ambientOk;
+      el.ambientTail.disabled = !ambientOk;
+      el.ambientUnsupported.hidden = ambientOk;
+    }
+    function onAmbientChange(s) {
+      var prev = ambientPrev;
+      ambientPrev = s;
+      // 延長播放期滿 → 開始自動淡出
+      if (prev && prev.tail && !s.tail && !s.playing && s.fading && !ambientUserAction) ambientAutoFade = true;
+      if (prev && prev.fading && !s.fading && !s.playing && ambientAutoFade) {
+        ambientAutoFade = false;
+        setStatus(t('status.ambientFaded'));
+      }
+      updateAmbientUi();
+    }
+    if (ambient) ambient.onChange(onAmbientChange);
+
+    // 只能從 click 處理程式呼叫（iOS 需要使用者手勢才能建立／恢復 AudioContext）
+    function startAmbientFromGesture(kind) {
+      if (!ambientOk || AmbientMod.KINDS.indexOf(kind) === -1) return false;
+      ambient.cancelTail();
+      ambientAutoFade = false;
+      ambient.unlock().then(function (r) {
+        if (r && r.ok) return;
+        // 瀏覽器拒絕恢復音訊：停掉（按鈕回到「播放」），請使用者再點一次
+        if (ambient.getState().contextState !== 'running') stopAmbientByUser(0);
+        setStatus(t('status.ambientFailed'));
+      });
+      var res = ambient.start(kind);
+      if (!res || !res.ok) { setStatus(t('status.ambientFailed')); return false; }
+      return true;
+    }
+    function stopAmbientByUser(fadeSeconds) {
+      ambientUserAction = true;
+      ambientAutoFade = false;
+      try { ambient.stop(fadeSeconds == null ? undefined : { fadeSeconds: fadeSeconds }); } finally { ambientUserAction = false; }
+    }
+    function onAmbientButton() {
+      if (!ambientOk) return;
+      if (ambient.getState().playing) {
+        stopAmbientByUser();
+        setStatus(t('status.ambientOff'));
+        return;
+      }
+      var kind = el.ambientKind.value;
+      if (AmbientMod.KINDS.indexOf(kind) === -1) {
+        setStatus(t('status.ambientPickFirst'));
+        try { el.ambientKind.focus(); } catch (e) { /* ignore */ }
+        return;
+      }
+      if (startAmbientFromGesture(kind)) setStatus(t('status.ambientOn', { kind: ambientKindLabel(kind) }));
+    }
+    // 按「開始朗讀」時（同一個點擊手勢）：已選聲音種類就一起播放；延長播放中則取消延長
+    function ambientWithStory() {
+      if (!ambientOk) return;
+      ambient.cancelTail();
+      var kind = el.ambientKind.value;
+      if (AmbientMod.KINDS.indexOf(kind) !== -1 && !ambient.getState().playing) startAmbientFromGesture(kind);
+      else ambient.resume(); // 只恢復既有 context（suspended／interrupted），不會建立新的
+    }
+    // 故事念完：延長 N 分鐘後淡出，或幾秒內淡出（避免整夜忘了關）
+    function ambientAfterStory() {
+      if (!ambientOk || !ambient.getState().playing) return;
+      var tail = ambientSettings.ambientTail;
+      if (tail > 0 && ambient.scheduleTail(tail).ok) {
+        setStatus(joinStatus(t('status.ended'), t('status.ambientTail', { n: tail })));
+        return;
+      }
+      ambientAutoFade = true;
+      ambient.fadeOutAndStop(AMBIENT_END_FADE);
+      setStatus(joinStatus(t('status.ended'), t('status.ambientEnding')));
+    }
+
     function clearReading() {
       var nodes = el.body.querySelectorAll('.is-reading');
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('is-reading');
@@ -425,9 +556,12 @@
       else if (s === 'paused') setStatus(t('status.paused'));
       else {
         clearReading();
-        if (reason === 'ended') setStatus(t('status.ended'));
-        else if (reason === 'error') setStatus(t('speech.error'));
+        if (reason === 'ended') {
+          setStatus(t('status.ended'));
+          if (state.storyReading) ambientAfterStory();
+        } else if (reason === 'error') setStatus(t('speech.error'));
         else if (reason === 'stopped') setStatus(t('status.stopped'));
+        state.storyReading = false;
       }
       updateSpeechButtons();
     }
@@ -460,7 +594,10 @@
       var items = [state.story.title || ''].concat(state.story.paragraphs);
       var res = speaker.play(items, speechOpts(state.story.lang));
       if (!res || !res.ok) return;
+      state.storyReading = true;
       state.readMap = sentenceToItemMap(items, Speech.splitSentences, res.chunks);
+      // 同一次點擊（使用者手勢）內順便開始背景聲音
+      ambientWithStory();
       if (!res.voiceFound) {
         var langName = t(state.story.lang === 'en' ? 'lang.en' : 'lang.zh');
         setStatus(t('status.playing') + ' — ' + t('speech.noVoice', { lang: langName }));
@@ -543,6 +680,7 @@
       var lang = effectiveStoryLang();
       state.readMap = null;
       speaker.play(I18n.t('voice.sample', null, lang), speechOpts(lang));
+      state.storyReading = false;
     }
 
     // ---------- 收藏 ----------
@@ -728,6 +866,11 @@
     }
     updateSpeechButtons();
 
+    // 背景聲音：只還原設定，不出聲
+    el.ambientVolume.value = String(ambientSettings.ambientVolume);
+    setAmbientVolumeDisplay(ambientSettings.ambientVolume);
+    updateAmbientUi();
+
     var aiSettings = store.getAISettings();
     el.aiEnable.checked = aiSettings.enabled === true;
     el.aiKey.value = aiSettings.apiKey || '';
@@ -779,7 +922,10 @@
 
     el.play.addEventListener('click', playStory);
     el.pause.addEventListener('click', function () { speaker.pause(); });
-    el.resume.addEventListener('click', function () { speaker.resume(); });
+    el.resume.addEventListener('click', function () {
+      speaker.resume();
+      if (ambientOk) ambient.resume();
+    });
     el.stop.addEventListener('click', function () { speaker.stop(); });
 
     el.rate.addEventListener('input', function () {
@@ -815,6 +961,29 @@
     });
     el.voiceTest.addEventListener('click', testVoice);
 
+    el.ambientBtn.addEventListener('click', onAmbientButton);
+    el.ambientKind.addEventListener('change', function () {
+      ambientSettings = store.saveAmbientSettings({ ambientKind: el.ambientKind.value });
+      if (!ambientOk || !ambient.getState().playing) return; // 沒在播：只存設定，不自動出聲
+      var kind = ambientSettings.ambientKind;
+      if (kind === 'off') {
+        stopAmbientByUser();
+        setStatus(t('status.ambientOff'));
+      } else if (ambient.start(kind).ok) { // 正在播 → context 已解鎖，直接切換（交叉淡化）
+        setStatus(t('status.ambientOn', { kind: ambientKindLabel(kind) }));
+      }
+    });
+    el.ambientVolume.addEventListener('input', function () {
+      var v = ambientOk ? ambient.setVolume(el.ambientVolume.value) : Number(el.ambientVolume.value);
+      setAmbientVolumeDisplay(v);
+    });
+    el.ambientVolume.addEventListener('change', function () {
+      ambientSettings = store.saveAmbientSettings({ ambientVolume: el.ambientVolume.value });
+    });
+    el.ambientTail.addEventListener('change', function () {
+      ambientSettings = store.saveAmbientSettings({ ambientTail: el.ambientTail.value });
+    });
+
     el.uiLang.addEventListener('change', function () {
       settings = store.saveSettings({ uiLang: el.uiLang.value });
       applyUiLang(settings.uiLang);
@@ -842,7 +1011,11 @@
     });
 
     // 離開頁面時停止朗讀（有些瀏覽器換頁後仍會繼續念）
-    g.addEventListener('pagehide', function () { stopSpeech(); });
+    // 背景聲音也停止並關閉 AudioContext
+    g.addEventListener('pagehide', function () {
+      stopSpeech();
+      if (ambient) ambient.destroy();
+    });
   }
 
   return {

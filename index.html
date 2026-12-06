@@ -153,6 +153,39 @@
             </div>
           </div>
         </details>
+        <details class="voice-panel ambient-panel" id="ambient-panel">
+          <summary class="voice-summary" id="ambient-summary">背景聲音</summary>
+          <div class="voice-content">
+            <div class="field">
+              <label for="ambient-kind" id="ambient-kind-label">背景聲音種類</label>
+              <select id="ambient-kind" name="ambient-kind">
+                <option value="off" selected>關閉</option>
+                <option value="rain">雨聲</option>
+                <option value="ocean">海浪</option>
+                <option value="white">白噪音</option>
+              </select>
+            </div>
+            <div class="field field--range">
+              <label for="ambient-volume" id="ambient-volume-label">音量 <output id="ambient-volume-value" for="ambient-volume">35%</output></label>
+              <input type="range" id="ambient-volume" name="ambient-volume" min="0" max="1" step="0.05" value="0.35">
+            </div>
+            <div class="field">
+              <label for="ambient-tail" id="ambient-tail-label">唸完後繼續播放</label>
+              <select id="ambient-tail" name="ambient-tail" aria-describedby="ambient-tail-hint">
+                <option value="0" selected>不繼續</option>
+                <option value="5">5 分鐘</option>
+                <option value="10">10 分鐘</option>
+                <option value="20">20 分鐘</option>
+              </select>
+              <p class="hint" id="ambient-tail-hint">時間到後會慢慢淡出；選「不繼續」時，故事唸完後幾秒內就會淡出。</p>
+            </div>
+            <div class="voice-test">
+              <button type="button" class="btn btn--secondary" id="btn-ambient" aria-pressed="false">播放背景聲音</button>
+            </div>
+            <p class="hint" id="ambient-hint">iPhone 需要點一下按鈕才會出聲；鎖定螢幕或切到其他 App 後，聲音可能被系統暫停。</p>
+            <p class="notice" id="ambient-unsupported" hidden>這個瀏覽器不支援背景聲音（Web Audio），其他功能仍可正常使用。</p>
+          </div>
+        </details>
         <p class="notice" id="speech-unsupported" hidden>這個瀏覽器不支援朗讀功能，可以改用其他瀏覽器試試看。</p>
       </div>
 
@@ -212,6 +245,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/speech.js"></script>
+  <script src="js/ambient.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/app.js"></script>
 </body>

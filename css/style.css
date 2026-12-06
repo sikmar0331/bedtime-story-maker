@@ -774,7 +774,7 @@ body.is-playing .speech-bar {
 }
 
 .ai-card[open] > .ai-summary::before,
-.voice-summary::before {
+.voice-panel[open] > .voice-summary::before {
   transform: rotate(90deg);
 }
 
