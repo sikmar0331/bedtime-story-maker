@@ -12,6 +12,19 @@
 |---|---|---|---|
 | 故事句型、範本、角色（中文、英文） Story templates, sentences & characters (zh-TW / en) | `js/story-data.js` | sikmar0331 | MIT |
 | 介面文字 UI strings | `js/i18n.js` | sikmar0331 | MIT |
+| 背景聲音合成程式（雨聲、海浪、白噪音） Background sound synthesis (rain, ocean waves, white noise) | `js/ambient.js` | sikmar0331 | MIT |
+| 睡前模式（變暗、淡出、喚醒） Bedtime mode (dim, fade-out, wake) | `js/sleepmode.js` | sikmar0331 | MIT |
+
+## 聲音 / Sound
+
+**本專案沒有任何音檔。** **This project contains no audio files.**
+
+- 背景聲音（雨聲、海浪、白噪音）與其他聲音，全部由程式使用 Web Audio API 在瀏覽器裡即時合成，不是音檔，沒有使用任何錄音或取樣素材。
+  Background sounds (rain, ocean waves, white noise) and any other sounds are all synthesized live in the browser by code using the Web Audio API. They are not audio files, and no recordings or samples of any kind are used.
+- 使用的演算法（白／粉紅／棕色雜訊產生、濾波、慢速調變）都是公開的通用技術，由本專案自行實作（`js/ambient.js`）。
+  The techniques used (white / pink / brown noise generation, filtering, slow modulation) are common, publicly known methods, implemented from scratch for this project (`js/ambient.js`).
+- 朗讀使用的是使用者裝置／瀏覽器內建的語音（Web Speech API）。本專案不附帶任何語音、語音模型或音檔；能用哪些語音由你的作業系統與瀏覽器決定。
+  Read-aloud uses the voices built into your own device / browser (Web Speech API). This project ships no voices, voice models or audio files; which voices are available depends on your operating system and browser.
 
 ## 自繪插圖 / Hand-drawn SVG illustrations
 

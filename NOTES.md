@@ -355,3 +355,70 @@ off ─enable()→ dim ─onSpeechEnded()→ fading(level 1..4) ─計時→ dar
 
 ### 本階段未做
 - 截圖重拍、README／CREDITS 更新（下一階段）。
+
+## 階段 D1：README（中英）、CREDITS、NOTES 總整理 — ✅ 完成（2026-12-06）
+- README 中英兩段：功能清單新增「朗讀與聲音設定」（語音選單、音高、句間停頓）、背景聲音、睡前模式；新增「iPhone / 手機使用提醒」小節；隱私小節補充新設定只存在本機、聲音全在本機產生、網路請求仍只有 AI；開發與測試不寫死測試數量；檔案表補 `js/ambient.js`、`js/sleepmode.js`。
+- CREDITS：自製素材表加 `js/ambient.js`、`js/sleepmode.js`；新增「聲音 / Sound」一節（無音檔、Web Audio 即時合成、通用演算法自行實作、朗讀用裝置內建語音）。
+- 只改文件；沒改程式、測試、截圖。
+- 測試 149 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-d1.txt`）。
+
+## 功能分支 feat/read-aloud-20261206 總覽
+
+### 公開 repo 注意
+- 此 repo **已公開**，GitHub Pages 從 `main` 發佈：合併到 main 等於上線。
+- 功能開發一律在分支（本分支 `feat/read-aloud-20261206`）；**合併前需總管核過**。執行階段的代理不 commit、不 push、不開 PR、不切分支。
+
+### 四項功能 → 檔案
+| 功能 | 主要檔案 | UI（`index.html`） |
+| --- | --- | --- |
+| 語音選單 | `js/speech.js`（`filterVoices`、`findVoice`、`voiceId`、`createVoiceLoader`）、`js/app.js` | `#voice-panel` 內 `#voice-select`、`#btn-voice-test`、`#voice-none`、`#voice-hint` |
+| 音高／句間與段落停頓 | `js/speech.js`（`createSpeaker` 的 `setPitch`／`setPause`、`splitChunks`） | `#speech-pitch`、`#speech-pause` |
+| 背景聲音（雨聲／海浪／白噪音，Web Audio 合成） | `js/ambient.js`（`BSMAmbient`） | `#ambient-panel`：`#ambient-kind`、`#ambient-volume`、`#ambient-tail`、`#btn-ambient` |
+| 睡前模式 | `js/sleepmode.js`（`BSMSleepMode` 狀態機）、`css/style.css`（`body.is-sleep-mode`、`sleep-fade-*`） | `#btn-sleep-mode`、`#sleep-overlay`、`#btn-sleep-wake` |
+- 共用：`js/storage.js`（三個 key 的讀寫與清理）、`js/i18n.js`（中英字串）、`js/app.js`（綁定）。script 順序：…`speech.js` → `ambient.js` → `sleepmode.js` → `app.js`。
+
+### localStorage key 一覽（皆 `bsm.` 前綴、只在本機）
+| key | 欄位（預設） |
+| --- | --- |
+| `bsm.settings`（新增欄位） | `pitch`（0.9）、`pause`（0.5 秒）、`voiceZh`（`''` = 自動）、`voiceEn`（`''` = 自動） |
+| `bsm.ambient` | `ambientKind`（`'off'`）、`ambientVolume`（0.35）、`ambientTail`（0；只接受 0／5／10／20） |
+| `bsm.sleep` | `sleepMode`（`false`；只有布林 `true` 算開啟） |
+- 清理規則見階段 A／B／C 各自的表格。舊資料缺欄位一律用預設。
+
+### 測試檔
+- 本分支新增：`tests/voice.test.js`（階段 A）、`tests/ambient.test.js`（階段 B）、`tests/sleepmode.test.js`（階段 C）。
+- 本分支有修改：`tests/storage.test.js`（新欄位預設與清理）。
+- 既有：`ai`、`app`、`i18n`、`kind`、`name`、`repetition`、`scan`、`speech`、`story` 等測試檔維持全過；個資掃描用 `BSM_PRIVATE_BANNED=… npm test`。
+- 測試總數會增加，README 不寫死數字；各階段輸出在 `../bedtime-story-maker-report/read-aloud/test-output-*.txt`。
+
+### iPhone Safari 限制總表（都沒有繞過，只寫明）
+| 項目 | 現況／處理 |
+| --- | --- |
+| 手勢啟動 | 第一次 `speak()` 與 AudioContext 建立／`resume()` 都只在 click 內（「開始朗讀」「試聽」「播放背景聲音」「繼續」）；載入頁面永不出聲。句間停頓後的 `speak()` 由計時器呼叫，iOS 通常允許但不保證（備援：停頓設 0）。 |
+| `voiceschanged` 不保證 | 輪詢備援 250ms × 12 次（約 3 秒），仍無則顯示提示並維持自動模式。新下載的語音通常要重新整理才出現。 |
+| 鎖屏／切背景／來電 | Web Speech 與 Web Audio 通常被暫停或中斷（`suspended`／`interrupted`），回來不一定自動續播；再點播放會嘗試 `resume()`。`pagehide` 時背景聲音 `destroy()`。 |
+| 靜音開關 | Web Audio 可能被靜音開關靜音，各 iOS 版本行為不一，未繞過。 |
+| Wake Lock 支援度 | iOS Safari 16.4 之後才有；主畫面 Web App 模式部分版本有問題；不支援／被拒絕都安靜略過。切到背景會被自動釋放，下次按播放才重新請求。 |
+| 背景中計時器延後 | 句間停頓、延長播放「N 分鐘」、睡前模式淡出計時在背景都可能延後，不保證準時。 |
+| 語音與背景聲音同時播放 | iOS 是否 ducking 依系統而定，未驗證。 |
+| 驗證範圍 | 分支 HEAD **只在模擬器**（Playwright WebKit，假 speechSynthesis／wakeLock、stub AudioContext resume）與單元測試驗證；**沒有真實 iPhone 實測**。 |
+
+### 已知問題
+- headless WebKit 沒有音訊裝置，`AudioContext.resume()` 會被拒絕；煙霧測試需 stub，音色與音量平衡未經人耳確認。
+- `pitch` 在部分語音（尤其網路語音）可能被忽略。
+- 網頁無法調整實體螢幕亮度，睡前模式的「變暗」是深色配色＋黑色半透明圖層。
+- 開啟「減少動態效果」時淡出沒有漸變，會一級一級直接變暗。
+- iPhone 截圖尚未依新 UI 重拍（`docs/` 內仍是加入本分支功能前的畫面）。
+
+### 待實機驗證清單（真實 iPhone Safari，建議也試「加入主畫面」模式）
+- [ ] 語音選單：首次開啟能列出 zh-TW／en 語音；下載增強版／高品質語音並重新整理後會出現；選擇後重新整理仍保留。
+- [ ] 句間停頓 > 0 時第二句之後能繼續念（計時器觸發的 `speak()` 沒被擋）。
+- [ ] 音高變化聽得出來（本機語音）。
+- [ ] 雨聲／海浪／白噪音實際音色、音量是否合適，有無爆音或循環接縫。
+- [ ] 背景聲音與朗讀同時播放時的音量平衡、是否被 ducking。
+- [ ] 靜音開關開／關時，朗讀與背景聲音各自是否出聲。
+- [ ] 鎖屏、切 App、來電後回到頁面：狀態顯示是否正確，再按播放能否恢復。
+- [ ] 延長播放 5／10／20 分鐘在螢幕亮著時是否準時淡出。
+- [ ] 睡前模式：變暗配色、淡出到全暗、輕點喚醒；狀態列顏色（theme-color）跟著變暗。
+- [ ] Wake Lock：朗讀中螢幕不熄滅；全暗後交還系統自動鎖定。
+- [ ] 360–390px 寬實機無橫向溢出，按鈕好點、文字夠大，深色模式正常。
