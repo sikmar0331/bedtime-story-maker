@@ -31,6 +31,16 @@
     lengths: ['short', 'medium', 'long']
   };
 
+  // 主角種類的跨語言穩定 id（與各語言 kinds 陣列逐一對應，順序不可改：
+  // 同一 seed 在中、英文都會選到同一個 index → 同一個 id → 同一張插圖）
+  var KIND_IDS = {
+    child: ['child'],
+    animal: ['bunny', 'hedgehog', 'fox', 'bear', 'raccoon'],
+    robot: ['robot'],
+    cloud: ['cloud'],
+    star: ['star']
+  };
+
   // =================================================================
   // 繁體中文
   // =================================================================
@@ -46,6 +56,7 @@
       child: {
         label: '小孩',
         kinds: ['小朋友'],
+        kindIds: KIND_IDS.child,
         intro: [
           '{name}是一個愛笑的小朋友，口袋裡總是裝滿了好奇心。',
           '{name}是一個喜歡問「為什麼」的小朋友，眼睛亮亮的，像兩顆小星星。',
@@ -59,6 +70,7 @@
       animal: {
         label: '小動物',
         kinds: ['小兔子', '小刺蝟', '小狐狸', '小熊', '小浣熊'],
+        kindIds: KIND_IDS.animal,
         intro: [
           '{name}是一隻小小的{kind}，鼻子總是好奇地動來動去。',
           '{name}是一隻圓滾滾的{kind}，最喜歡在草地上翻跟斗。',
@@ -72,6 +84,7 @@
       robot: {
         label: '機器人',
         kinds: ['小機器人'],
+        kindIds: KIND_IDS.robot,
         intro: [
           '{name}是一個圓滾滾的小機器人，胸口有一盞會發出暖光的小燈。',
           '{name}是一個用小螺絲和好多好奇心做成的小機器人，走起路來會輕輕地叮叮響。',
@@ -85,6 +98,7 @@
       cloud: {
         label: '小雲朵',
         kinds: ['小雲朵'],
+        kindIds: KIND_IDS.cloud,
         intro: [
           '{name}是一朵軟綿綿的小雲朵，可以飄得高高的，也可以飄得低低的。',
           '{name}是一朵白白胖胖的小雲朵，摸起來像剛曬好的棉被。',
@@ -98,6 +112,7 @@
       star: {
         label: '小星星',
         kinds: ['小星星'],
+        kindIds: KIND_IDS.star,
         intro: [
           '{name}是一顆會眨眼的小星星，身上的光像一盞溫溫的小夜燈。',
           '{name}是一顆從夜空溜下來玩的小星星，走到哪裡，哪裡就亮亮的。',
@@ -533,6 +548,7 @@
       child: {
         label: 'Child',
         kinds: ['child'],
+        kindIds: KIND_IDS.child,
         intro: [
           '{name} was a cheerful little child with a pocket full of questions.',
           '{name} was a curious child whose eyes sparkled whenever anyone said the word "adventure."',
@@ -546,6 +562,7 @@
       animal: {
         label: 'Little animal',
         kinds: ['bunny', 'hedgehog', 'fox cub', 'bear cub', 'raccoon'],
+        kindIds: KIND_IDS.animal,
         intro: [
           '{name} was a little {kind} with a twitchy, curious nose.',
           '{name} was a round little {kind} who loved rolling in the soft grass.',
@@ -559,6 +576,7 @@
       robot: {
         label: 'Robot',
         kinds: ['robot'],
+        kindIds: KIND_IDS.robot,
         intro: [
           '{name} was a round little robot with a warm, glowing light in their chest.',
           '{name} was a little robot made of tiny bolts and a great deal of curiosity, and went softly clink-clink with every step.',
@@ -572,6 +590,7 @@
       cloud: {
         label: 'Little cloud',
         kinds: ['cloud'],
+        kindIds: KIND_IDS.cloud,
         intro: [
           '{name} was a soft little cloud who could float up high or drift down low.',
           '{name} was a plump white cloud who felt like a freshly washed pillow.',
@@ -585,6 +604,7 @@
       star: {
         label: 'Little star',
         kinds: ['star'],
+        kindIds: KIND_IDS.star,
         intro: [
           '{name} was a tiny star who blinked and twinkled like a little night-light.',
           '{name} was a little star who had slipped down from the sky to play, and everything nearby glowed a bit brighter.',
@@ -1008,6 +1028,7 @@
   return {
     STRUCTURE: STRUCTURE,
     ORDER: ORDER,
+    KIND_IDS: KIND_IDS,
     LANGS: ['zh-TW', 'en'],
     'zh-TW': zh,
     en: en

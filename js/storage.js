@@ -70,13 +70,17 @@
 
   function sanitizeParams(p) {
     p = p && typeof p === 'object' ? p : {};
-    return {
+    var out = {
       name: str(p.name, 40),
       type: str(p.type, 20),
       place: str(p.place, 20),
       moral: str(p.moral, 20),
       length: str(p.length, 20)
     };
+    // 主角種類 id（例如 bear）；只收短的小寫英文字，顯示前 app.js 另以白名單檢查
+    var kindId = str(p.kindId, 20);
+    if (/^[a-z]+$/.test(kindId)) out.kindId = kindId;
+    return out;
   }
 
   // 回傳乾淨的收藏物件；不合格回傳 null

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <!-- 小熊：圓圓的小耳朵、壯壯圓圓的身體、淺色口鼻 -->
+  <ellipse cx="60" cy="92" rx="40" ry="26" fill="#b98352" stroke="#7a5232" stroke-width="2.5"/>
+  <ellipse cx="60" cy="97" rx="21" ry="15" fill="#e8c9a0"/>
+  <circle cx="37" cy="37" r="11" fill="#b98352" stroke="#7a5232" stroke-width="2.5"/>
+  <circle cx="83" cy="37" r="11" fill="#b98352" stroke="#7a5232" stroke-width="2.5"/>
+  <circle cx="37" cy="37" r="5.5" fill="#e8c9a0"/>
+  <circle cx="83" cy="37" r="5.5" fill="#e8c9a0"/>
+  <circle cx="60" cy="59" r="28" fill="#b98352" stroke="#7a5232" stroke-width="2.5"/>
+  <path d="M44 56 q5 4 10 0" fill="none" stroke="#2e1f12" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M66 56 q5 4 10 0" fill="none" stroke="#2e1f12" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="60" cy="70" rx="13" ry="10" fill="#e8c9a0"/>
+  <ellipse cx="60" cy="66" rx="5.5" ry="4" fill="#2e1f12"/>
+  <path d="M60 70 v3 M54 73 q6 5 12 0" fill="none" stroke="#2e1f12" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="41" cy="67" r="4.5" fill="#f2a7a0" opacity="0.6"/>
+  <circle cx="79" cy="67" r="4.5" fill="#f2a7a0" opacity="0.6"/>
+  <ellipse cx="40" cy="112" rx="11" ry="6" fill="#a8744a" stroke="#7a5232" stroke-width="2"/>
+  <ellipse cx="80" cy="112" rx="11" ry="6" fill="#a8744a" stroke="#7a5232" stroke-width="2"/>
+  <ellipse cx="40" cy="112" rx="5" ry="3" fill="#e8c9a0"/>
+  <ellipse cx="80" cy="112" rx="5" ry="3" fill="#e8c9a0"/>
+</svg>

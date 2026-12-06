@@ -195,7 +195,10 @@
       if (typeof place[k] === 'string' && k !== 'label') vars[k] = place[k];
     });
     // 主角類型
-    vars.kind = pick(rng, type.kinds);
+    // 與原本 pick(rng, type.kinds) 消耗同樣的亂數 → 舊 seed 仍選到同一種
+    var kindIndex = Math.floor(rng() * type.kinds.length);
+    var kindId = type.kindIds[kindIndex];
+    vars.kind = type.kinds[kindIndex];
     vars.goes = type.goes;
     vars.go = type.go;
     vars.hands = type.hands;
@@ -243,6 +246,8 @@
         lang: o.lang,
         name: o.name,
         type: o.type,
+        kindId: kindId,
+        kind: vars.kind,
         place: o.place,
         moral: o.moral,
         length: o.length,
@@ -250,6 +255,7 @@
         paragraphCount: paragraphs.length,
         labels: {
           type: type.label,
+          kind: vars.kind,
           place: place.label,
           moral: moral.label,
           length: L.lengths[o.length].label

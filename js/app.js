@@ -81,6 +81,19 @@
     return map;
   }
 
+  // 主角插圖路徑。只用白名單 id 組路徑（不直接拼使用者輸入）：
+  // - type 不在白名單 → 退回 child（與 validId 預設一致）
+  // - animal + 合法 kindId → assets/hero-animal-<kindId>.svg；否則用通用的 assets/hero-animal.svg
+  var HERO_TYPES = ['child', 'animal', 'robot', 'cloud', 'star'];
+  var ANIMAL_KIND_IDS = ['bunny', 'hedgehog', 'fox', 'bear', 'raccoon'];
+  function heroArtPath(typeId, kindId) {
+    var type = HERO_TYPES.indexOf(typeId) !== -1 ? typeId : HERO_TYPES[0];
+    if (type === 'animal' && ANIMAL_KIND_IDS.indexOf(kindId) !== -1) {
+      return 'assets/hero-animal-' + kindId + '.svg';
+    }
+    return 'assets/hero-' + type + '.svg';
+  }
+
   // 收尾要變淡的段落數
   function sleepyCount(n) {
     if (n >= 8) return 2;
@@ -152,6 +165,23 @@
       var list = OPTIONS[group];
       for (var i = 0; i < list.length; i++) if (list[i].id === v) return v;
       return list[0].id;
+    }
+    // 動物種類在介面語言中的名稱（例如「小熊」/ "bear cub"）；不認得時回傳空字串
+    function kindLabelOf(type, kindId, lang) {
+      if (type !== 'animal' || ANIMAL_KIND_IDS.indexOf(kindId) === -1) return '';
+      var L = g.BSMStoryData[lang] || g.BSMStoryData['zh-TW'];
+      var tp = L.types.animal;
+      var i = tp.kindIds.indexOf(kindId);
+      return i === -1 ? '' : tp.kinds[i];
+    }
+    // 舊收藏沒有 kindId：本機產生的故事可用同一 seed 重算（種類只取決於 seed 與類型）
+    function kindIdForFavorite(fav) {
+      var p = fav.params || {};
+      if (ANIMAL_KIND_IDS.indexOf(p.kindId) !== -1) return p.kindId;
+      if (p.type !== 'animal' || fav.source === 'ai') return '';
+      try {
+        return Story.generateStory({ type: 'animal', place: p.place, moral: p.moral, length: p.length, lang: fav.lang, seed: fav.seed }).meta.kindId;
+      } catch (e) { return ''; }
     }
     function labelOf(group, id, lang) {
       var list = OPTIONS[group];
@@ -290,11 +320,13 @@
       var place = validId('places', params && params.place);
       var type = validId('types', params && params.type);
       el.artPlace.setAttribute('src', 'assets/place-' + place + '.svg');
-      el.artHero.setAttribute('src', 'assets/hero-' + type + '.svg');
+      var kindId = params && params.kindId;
+      el.artHero.setAttribute('src', heroArtPath(type, kindId));
       var L = uiLang();
       el.artPlace.setAttribute('alt', t('story.artPlace', { place: labelOf('places', place, L) }));
       var name = params && params.displayName ? params.displayName : '';
-      el.artHero.setAttribute('alt', name ? t('story.artHero', { name: name, type: labelOf('types', type, L) }) : labelOf('types', type, L));
+      var typeLabel = kindLabelOf(type, kindId, L) || labelOf('types', type, L);
+      el.artHero.setAttribute('alt', name ? t('story.artHero', { name: name, type: typeLabel }) : typeLabel);
     }
 
     function renderSeedLine() {
@@ -334,7 +366,7 @@
         name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length,
         lang: p.lang, seed: seed == null ? Story.randomSeed() : seed
       });
-      var params = { name: p.name, type: story.meta.type, place: story.meta.place, moral: story.meta.moral, length: story.meta.length, displayName: story.meta.name };
+      var params = { name: p.name, type: story.meta.type, kindId: story.meta.kindId, place: story.meta.place, moral: story.meta.moral, length: story.meta.length, displayName: story.meta.name };
       showStory({
         title: story.title, paragraphs: story.paragraphs, seed: story.seed,
         lang: story.meta.lang, params: params, source: 'local'
@@ -492,7 +524,7 @@
       var p = fav.params || {};
       showStory({
         title: fav.title, paragraphs: fav.paragraphs, seed: fav.seed, lang: fav.lang, source: fav.source,
-        params: { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length, displayName: Story.cleanName(p.name, fav.lang) }
+        params: { name: p.name, type: p.type, kindId: kindIdForFavorite(fav), place: p.place, moral: p.moral, length: p.length, displayName: Story.cleanName(p.name, fav.lang) }
       });
       setStatus(t('status.opened'));
       try { el.panel.focus(); } catch (e) { /* ignore */ }
@@ -623,7 +655,7 @@
       var p = s.params || {};
       var fav = store.addFavorite(
         { title: s.title, paragraphs: s.paragraphs, seed: s.seed, lang: s.lang, source: s.source, meta: { lang: s.lang } },
-        { name: p.name, type: p.type, place: p.place, moral: p.moral, length: p.length }
+        { name: p.name, type: p.type, kindId: p.kindId, place: p.place, moral: p.moral, length: p.length }
       );
       setStatus(t(fav ? 'status.saved' : 'status.saveFailed'));
       renderFavorites();
@@ -684,6 +716,9 @@
     parseShareParams: parseShareParams,
     buildShareHash: buildShareHash,
     sentenceToItemMap: sentenceToItemMap,
-    sleepyCount: sleepyCount
+    sleepyCount: sleepyCount,
+    heroArtPath: heroArtPath,
+    HERO_TYPES: HERO_TYPES.slice(),
+    ANIMAL_KIND_IDS: ANIMAL_KIND_IDS.slice()
   };
 });

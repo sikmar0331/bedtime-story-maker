@@ -118,3 +118,26 @@
 
 ### 觀察（未修改）
 - 動物主角的故事文字可能是「小熊」等不同動物，但 `hero-animal.svg` 是兔子造型，圖文不完全一致；之後可考慮讓插圖改成通用小動物或依故事選圖。
+
+## 修正 2a：小動物插圖與故事裡的動物種類一致 — ✅ 完成（2026-12-06）
+
+### 決策：每種動物一張圖，而不是把文字限定成兔子
+- 素材本來就有 5 種動物（小兔子／小刺蝟／小狐狸／小熊／小浣熊），全部改寫成兔子會減少故事變化；各畫一張圖、依故事選中的種類換圖，改動小又保留變化。
+- `hero-animal.svg` 保留為通用／後備圖：表單預覽（還沒產生故事）、AI 寫的故事、種類不明時使用。
+
+### 做法
+- `js/story-data.js`：新增 `KIND_IDS`（跨語言穩定 id：`bunny`、`hedgehog`、`fox`、`bear`、`raccoon`；其他類型為 `child`／`robot`／`cloud`／`star`），各語言 type 加 `kindIds`，與 `kinds` 逐一對應。**`kinds` 用詞與順序都沒改。**
+- `js/story.js`：種類改用 `kindIndex = floor(rng() * kinds.length)` 選取，與原本 `pick()` 消耗同樣的亂數 → 所有既有 seed 輸出完全不變（與 git HEAD 比對 2400 篇：2 語言 × 5 類型 × 6 地點 × 40 seed，文字全部相同）。`meta` 新增 `kindId`、`kind`（故事語言的種類名稱）、`labels.kind`。
+- `js/app.js`：新增純函式 `heroArtPath(type, kindId)`（也匯出 `HERO_TYPES`、`ANIMAL_KIND_IDS` 白名單）。animal + 白名單內 kindId → `assets/hero-animal-<kindId>.svg`；否則 `assets/hero-<type>.svg`；type 不在白名單退回 child。alt 文字帶入介面語言的種類名稱（例如「小明（小熊）」）。
+- 收藏：params 帶 `kindId`；`js/storage.js` 只保留 `^[a-z]+$` 的 kindId（顯示時仍經白名單）。舊收藏沒有 kindId 時，若是本機產生的動物故事，用同一 seed 重算 kindId（種類只取決於 seed 與類型）；AI 故事用後備圖。
+- 新增 5 張自繪 SVG（120×120，與既有風格一致）：`assets/hero-animal-{bunny,hedgehog,fox,bear,raccoon}.svg`；CREDITS.md 已列出。
+
+### 測試
+- 新增 `tests/kind.test.js`（9 項）：中英 kindIds 一致且順序固定、app 白名單 = 資料、seed=1 + animal/garden/kindness/medium 仍是 bear（中「小熊」、英 "bear cub"）、60 個 seed 涵蓋全部 5 種且正文動物名稱與 `meta.kindId` 一致（也確認不出現其他種類名稱）、非動物類型 kindId、`heroArtPath` 白名單與後備、SVG 檔存在且有授權註解、CREDITS 列出、收藏保留/丟棄 kindId。
+- 中文熊用「小熊」比對：雪地配角「北極熊媽媽」含「熊」字，不能用單字「熊」。
+- 共 80 項全綠（`../bedtime-story-maker-report/test-output-fix2a.txt`；個資掃描有執行）。
+- WebKit 煙霧測試：`#seed=1&type=animal&place=garden&moral=kindness&length=medium` 中英皆顯示 `hero-animal-bear.svg`，無 pageerror。
+
+### 留給下一階段
+- 故事文句品質（例如「一隻小小的小熊」重複、句子重複等）本階段未動。
+- `tools/shots.py` 截圖尚未重拍（動物截圖目前仍是舊的通用圖）。

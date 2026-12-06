@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<!-- Original artwork by sikmar0331. MIT License. -->
+  <!-- 小狐狸（幼狐）：尖尖的三角耳、白臉頰、蓬鬆大尾巴帶白尾尖 -->
+  <ellipse cx="96" cy="84" rx="12" ry="27" transform="rotate(32 96 84)" fill="#f2a65a" stroke="#b8642a" stroke-width="2.5"/>
+  <ellipse cx="108" cy="65" rx="7" ry="9" transform="rotate(32 108 65)" fill="#fff4e0"/>
+  <ellipse cx="58" cy="93" rx="31" ry="23" fill="#f2a65a" stroke="#b8642a" stroke-width="2.5"/>
+  <ellipse cx="58" cy="99" rx="15" ry="12" fill="#fff4e0"/>
+  <polygon points="35,48 38,12 58,38" fill="#f2a65a" stroke="#b8642a" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="85,48 82,12 62,38" fill="#f2a65a" stroke="#b8642a" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="40,40 40,22 51,37" fill="#fbd6b0"/>
+  <polygon points="80,40 80,22 69,37" fill="#fbd6b0"/>
+  <polygon points="38,12 37.2,22 44,20" fill="#5a3a2a" stroke="#5a3a2a" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="82,12 82.8,22 76,20" fill="#5a3a2a" stroke="#5a3a2a" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="26" fill="#f2a65a" stroke="#b8642a" stroke-width="2.5"/>
+  <path d="M36 66 q10 -8 24 2 q14 -10 24 -2 q-6 16 -24 16 q-18 0 -24 -16 z" fill="#fff4e0"/>
+  <path d="M46 57 q5 4 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M64 57 q5 4 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="60" cy="68" rx="4" ry="3" fill="#3a2a1a"/>
+  <path d="M55 73 q5 4 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="44" cy="67" r="4" fill="#f2a7a0" opacity="0.7"/>
+  <circle cx="76" cy="67" r="4" fill="#f2a7a0" opacity="0.7"/>
+  <ellipse cx="44" cy="112" rx="8" ry="5" fill="#5a3a2a" stroke="#3a2a1a" stroke-width="2"/>
+  <ellipse cx="72" cy="112" rx="8" ry="5" fill="#5a3a2a" stroke="#3a2a1a" stroke-width="2"/>
+</svg>
