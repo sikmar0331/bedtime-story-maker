@@ -1,6 +1,7 @@
 /*
  * UI 綁定 — UI bindings (classic script).
- * 依賴全域：BSMStory、BSMStoryData、BSMI18n、BSMStorage、BSMSpeech、BSMAI；BSMAmbient（背景聲音，選用）。
+ * 依賴全域：BSMStory、BSMStoryData、BSMI18n、BSMStorage、BSMSpeech、BSMAI；BSMAmbient（背景聲音，選用）、
+ * BSMSleepMode（睡前模式狀態機，選用）。
  *
  * 安全：故事、名字、收藏、AI 回傳等內容一律用 textContent / createElement 放進 DOM，
  * 本檔不使用任何會解析 HTML 字串的 DOM API。圖片路徑只用 listOptions() 內的 id 組成。
@@ -146,6 +147,8 @@
       ambientKind: $('ambient-kind'), ambientVolume: $('ambient-volume'), ambientVolumeValue: $('ambient-volume-value'),
       ambientVolumeLabel: $('ambient-volume-label'), ambientTail: $('ambient-tail'), ambientBtn: $('btn-ambient'),
       ambientUnsupported: $('ambient-unsupported'),
+      sleepBtn: $('btn-sleep-mode'), sleepLockHint: $('sleep-lock-hint'),
+      sleepOverlay: $('sleep-overlay'), sleepWake: $('btn-sleep-wake'),
       unsupported: $('speech-unsupported'),
       favEmpty: $('fav-empty'), favList: $('fav-list'), clearFavs: $('btn-clear-favs'),
       aiEnable: $('ai-enable'), aiKey: $('ai-key'), aiModel: $('ai-model'),
@@ -157,6 +160,7 @@
     var store = Storage.createStore();
     var settings = store.getSettings();
     var ambientSettings = store.getAmbientSettings();
+    var sleepSettings = store.getSleepSettings();
 
     var state = {
       story: null,      // 目前顯示的故事 {title, paragraphs, seed, lang, params, source}
@@ -280,6 +284,10 @@
       setText('ambient-tail-hint', 'ambient.tailHint');
       setText('ambient-hint', 'ambient.hint');
       setText('ambient-unsupported', 'ambient.unsupported');
+      setText('sleep-hint', 'sleep.hint');
+      setText('sleep-lock-hint', 'sleep.lockHint');
+      setText('btn-sleep-wake', 'sleep.wake');
+      updateSleepUi();
       fillAmbientSelects();
       updateAmbientUi();
       setText('fav-heading', 'fav.title');
@@ -480,7 +488,8 @@
       if (prev && prev.tail && !s.tail && !s.playing && s.fading && !ambientUserAction) ambientAutoFade = true;
       if (prev && prev.fading && !s.fading && !s.playing && ambientAutoFade) {
         ambientAutoFade = false;
-        setStatus(t('status.ambientFaded'));
+        // 睡前模式已全暗時，不要蓋掉「晚安，已淡出」
+        setStatus(sleepMode() === 'dark' ? joinStatus(t('status.ambientFaded'), t('status.sleepDark')) : t('status.ambientFaded'));
       }
       updateAmbientUi();
     }
@@ -542,6 +551,78 @@
       setStatus(joinStatus(t('status.ended'), t('status.ambientEnding')));
     }
 
+    // ---------- 睡前模式 ----------
+    // 狀態機在 js/sleepmode.js；這裡只把狀態轉成 class、#status、theme-color。
+    var SleepMod = g.BSMSleepMode;
+    var sleep = SleepMod ? SleepMod.createSleepMode({ onChange: onSleepChange }) : null;
+    var SLEEP_CLASSES = ['is-sleep-mode', 'sleep-fading', 'sleep-fade-end'];
+    for (var si = 1; SleepMod && si < SleepMod.STEPS; si++) SLEEP_CLASSES.push('sleep-fade-' + si);
+    var SLEEP_THEME = '#05060d';
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    var themeOriginal = themeMeta ? themeMeta.getAttribute('content') : null;
+
+    function sleepMode() { return sleep ? sleep.getState().mode : 'off'; }
+
+    function updateSleepUi() {
+      if (!el.sleepBtn) return;
+      var on = sleepMode() !== 'off';
+      el.sleepBtn.textContent = on ? t('sleep.off') : t('sleep.on');
+      el.sleepBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.sleepBtn.disabled = !sleep;
+      el.sleepLockHint.hidden = !on;
+    }
+
+    function applySleepClasses(s) {
+      var cls = document.body.classList;
+      SLEEP_CLASSES.forEach(function (c) { cls.remove(c); });
+      if (s.mode !== 'off') cls.add('is-sleep-mode');
+      if (s.mode === 'fading') { cls.add('sleep-fading'); cls.add('sleep-fade-' + s.level); }
+      if (s.mode === 'dark') { cls.add('sleep-fading'); cls.add('sleep-fade-end'); }
+      el.sleepWake.hidden = !(s.mode === 'fading' || s.mode === 'dark');
+      if (themeMeta && themeOriginal !== null) themeMeta.setAttribute('content', s.mode === 'off' ? themeOriginal : SLEEP_THEME);
+    }
+
+    function onSleepChange(s, reason) {
+      applySleepClasses(s);
+      updateSleepUi();
+      if (reason === 'dark') {
+        setStatus(t('status.sleepDark'));
+        try { el.sleepWake.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      } else if (reason === 'wake') {
+        setStatus(t('status.sleepWoke'));
+      }
+    }
+
+    function toggleSleepMode() {
+      if (!sleep) return;
+      var on = sleepMode() === 'off';
+      if (on) sleep.enable(); else sleep.disable();
+      sleepSettings = store.saveSleepSettings({ sleepMode: on });
+      setStatus(t(on ? 'status.sleepOn' : 'status.sleepOff'));
+    }
+
+    // 故事唸完：睡前模式下開始淡出；有背景聲音延長時，畫面在聲音淡出結束時全暗
+    function sleepAfterStory() {
+      if (!sleep) return;
+      var tail = ambientOk ? ambient.getState().tail : null;
+      var res = sleep.onSpeechEnded({
+        tailMinutes: tail ? Math.max(0, tail.endsAt - Date.now()) / 60000 : 0,
+        tailFadeSeconds: AmbientMod ? AmbientMod.TAIL_FADE : undefined
+      });
+      if (res.mode === 'fading') setStatus(joinStatus(el.status.textContent, t('status.sleepFading')));
+    }
+
+    // 淡出中／全暗時：輕點任意處、按任意鍵都會還原亮度（不會自動出聲）
+    function wakeFromSleep(ev) {
+      if (!sleep) return;
+      var m = sleepMode();
+      if (m !== 'fading' && m !== 'dark') return;
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      sleep.wake();
+      var target = !el.play.disabled ? el.play : el.sleepBtn;
+      try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+
     function clearReading() {
       var nodes = el.body.querySelectorAll('.is-reading');
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('is-reading');
@@ -553,14 +634,19 @@
       el.panel.classList.toggle('is-playing', playing || s === 'paused');
       document.body.classList.toggle('is-playing', playing);
       if (s === 'playing') setStatus(t('status.playing'));
-      else if (s === 'paused') setStatus(t('status.paused'));
-      else {
+      else if (s === 'paused') {
+        setStatus(t('status.paused'));
+        if (sleep) sleep.onSpeechPause(); // 暫停不開始淡出；釋放 wake lock
+      } else {
         clearReading();
         if (reason === 'ended') {
           setStatus(t('status.ended'));
           if (state.storyReading) ambientAfterStory();
+          if (state.storyReading) sleepAfterStory();
+          else if (sleep) sleep.onSpeechStop();
         } else if (reason === 'error') setStatus(t('speech.error'));
         else if (reason === 'stopped') setStatus(t('status.stopped'));
+        if (reason !== 'ended' && sleep) sleep.onSpeechStop(); // 停止／錯誤／重播：取消淡出
         state.storyReading = false;
       }
       updateSpeechButtons();
@@ -596,8 +682,9 @@
       if (!res || !res.ok) return;
       state.storyReading = true;
       state.readMap = sentenceToItemMap(items, Speech.splitSentences, res.chunks);
-      // 同一次點擊（使用者手勢）內順便開始背景聲音
+      // 同一次點擊（使用者手勢）內順便開始背景聲音；睡前模式取消淡出並請求 wake lock
       ambientWithStory();
+      if (sleep) sleep.onSpeechStart();
       if (!res.voiceFound) {
         var langName = t(state.story.lang === 'en' ? 'lang.en' : 'lang.zh');
         setStatus(t('status.playing') + ' — ' + t('speech.noVoice', { lang: langName }));
@@ -871,6 +958,10 @@
     setAmbientVolumeDisplay(ambientSettings.ambientVolume);
     updateAmbientUi();
 
+    // 睡前模式：只還原「偏好開啟」（畫面變暗），不出聲、不請求 wake lock
+    if (sleep && sleepSettings.sleepMode) sleep.enable();
+    updateSleepUi();
+
     var aiSettings = store.getAISettings();
     el.aiEnable.checked = aiSettings.enabled === true;
     el.aiKey.value = aiSettings.apiKey || '';
@@ -925,6 +1016,7 @@
     el.resume.addEventListener('click', function () {
       speaker.resume();
       if (ambientOk) ambient.resume();
+      if (sleep) sleep.onSpeechStart();
     });
     el.stop.addEventListener('click', function () { speaker.stop(); });
 
@@ -962,6 +1054,10 @@
     el.voiceTest.addEventListener('click', testVoice);
 
     el.ambientBtn.addEventListener('click', onAmbientButton);
+
+    el.sleepBtn.addEventListener('click', toggleSleepMode);
+    el.sleepOverlay.addEventListener('click', wakeFromSleep);
+    document.addEventListener('keydown', wakeFromSleep, true);
     el.ambientKind.addEventListener('change', function () {
       ambientSettings = store.saveAmbientSettings({ ambientKind: el.ambientKind.value });
       if (!ambientOk || !ambient.getState().playing) return; // 沒在播：只存設定，不自動出聲
@@ -1012,9 +1108,11 @@
 
     // 離開頁面時停止朗讀（有些瀏覽器換頁後仍會繼續念）
     // 背景聲音也停止並關閉 AudioContext
+    // 睡前模式：清掉淡出計時器、釋放 wake lock（回到 dim，狀態機保留，bfcache 返回時仍可用）
     g.addEventListener('pagehide', function () {
       stopSpeech();
       if (ambient) ambient.destroy();
+      if (sleep) sleep.onSpeechStop();
     });
   }
 

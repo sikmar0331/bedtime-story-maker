@@ -10,7 +10,7 @@
   'use strict';
 
   var PREFIX = 'bsm.';
-  var KEYS = { favorites: 'favorites', settings: 'settings', ai: 'ai', ambient: 'ambient' };
+  var KEYS = { favorites: 'favorites', settings: 'settings', ai: 'ai', ambient: 'ambient', sleep: 'sleep' };
   var MAX_FAVORITES = 100;
   var MAX_PARAGRAPHS = 30;
   var MAX_TEXT = 2000;
@@ -37,6 +37,9 @@
   var AMBIENT_KINDS = ['off', 'rain', 'ocean', 'white'];
   var AMBIENT_TAILS = [0, 5, 10, 20];
   var DEFAULT_AMBIENT = { ambientKind: 'off', ambientVolume: 0.35, ambientTail: 0 };
+
+  // 睡前模式（獨立 key bsm.sleep）。只記得「偏好開啟」，載入時不會自動出聲。預設關閉。
+  var DEFAULT_SLEEP = { sleepMode: false };
 
   function createMemoryStorage() {
     var data = {};
@@ -106,6 +109,12 @@
       ambientVolume: clampNum(a.ambientVolume, 0, 1, DEFAULT_AMBIENT.ambientVolume),
       ambientTail: AMBIENT_TAILS.indexOf(tail) !== -1 ? tail : DEFAULT_AMBIENT.ambientTail
     };
+  }
+
+  // 只有布林 true 才算開啟（字串 "true"、1 等都視為關閉）
+  function cleanSleep(a) {
+    a = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+    return { sleepMode: a.sleepMode === true };
   }
 
   function sanitizeParams(p) {
@@ -295,6 +304,17 @@
       return clean;
     }
 
+    // ----- 睡前模式設定 -----
+    function getSleepSettings() {
+      return cleanSleep(readJSON(KEYS.sleep));
+    }
+
+    function saveSleepSettings(patch) {
+      var clean = cleanSleep(Object.assign(getSleepSettings(), patch && typeof patch === 'object' ? patch : {}));
+      writeJSON(KEYS.sleep, clean);
+      return clean;
+    }
+
     return {
       getFavorites: getFavorites,
       getFavorite: getFavorite,
@@ -307,7 +327,9 @@
       saveAISettings: saveAISettings,
       clearAIKey: clearAIKey,
       getAmbientSettings: getAmbientSettings,
-      saveAmbientSettings: saveAmbientSettings
+      saveAmbientSettings: saveAmbientSettings,
+      getSleepSettings: getSleepSettings,
+      saveSleepSettings: saveSleepSettings
     };
   }
 
@@ -328,6 +350,8 @@
     AMBIENT_KINDS: AMBIENT_KINDS,
     AMBIENT_TAILS: AMBIENT_TAILS,
     cleanAmbient: cleanAmbient,
+    DEFAULT_SLEEP: DEFAULT_SLEEP,
+    cleanSleep: cleanSleep,
     createStore: createStore,
     createMemoryStorage: createMemoryStorage,
     sanitizeFavorite: sanitizeFavorite,

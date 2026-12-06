@@ -128,7 +128,17 @@
       'status.ambientTail': '背景聲音會再播 {n} 分鐘，之後慢慢淡出。',
       'status.ambientEnding': '背景聲音會在幾秒內淡出。',
       'status.ambientPickFirst': '請先選擇一種背景聲音。',
-      'status.ambientFailed': '背景聲音沒有啟動成功，請再點一次按鈕。'
+      'status.ambientFailed': '背景聲音沒有啟動成功，請再點一次按鈕。',
+      'sleep.on': '睡前模式',
+      'sleep.off': '離開睡前模式',
+      'sleep.hint': '畫面會變暗；在睡前模式下唸完故事，畫面與背景聲音會慢慢淡出。',
+      'sleep.lockHint': '螢幕自動鎖定後，朗讀與聲音可能會停止；可以在設定中把「自動鎖定」調長。',
+      'sleep.wake': '輕點喚醒',
+      'status.sleepOn': '睡前模式已開啟，畫面變暗了。',
+      'status.sleepOff': '已離開睡前模式。',
+      'status.sleepFading': '畫面會慢慢變暗。',
+      'status.sleepDark': '晚安，已淡出。輕點螢幕就能喚醒。',
+      'status.sleepWoke': '已喚醒，畫面亮度還原了。'
     },
     en: {
       'app.title': 'Bedtime Story Maker',
@@ -246,7 +256,17 @@
       'status.ambientTail': 'The background sound will keep playing for {n} minutes, then fade out slowly.',
       'status.ambientEnding': 'The background sound will fade out in a few seconds.',
       'status.ambientPickFirst': 'Please choose a background sound first.',
-      'status.ambientFailed': 'The background sound did not start. Please tap the button again.'
+      'status.ambientFailed': 'The background sound did not start. Please tap the button again.',
+      'sleep.on': 'Bedtime mode',
+      'sleep.off': 'Exit bedtime mode',
+      'sleep.hint': 'Dims the screen. In bedtime mode, the screen and background sound fade out slowly after the story ends.',
+      'sleep.lockHint': 'When the screen auto-locks, reading and sounds may stop. You can set Auto-Lock to a longer time in Settings.',
+      'sleep.wake': 'Tap to wake',
+      'status.sleepOn': 'Bedtime mode is on. The screen is dimmed.',
+      'status.sleepOff': 'Bedtime mode is off.',
+      'status.sleepFading': 'The screen will slowly dim.',
+      'status.sleepDark': 'Good night — faded out. Tap the screen to wake it.',
+      'status.sleepWoke': 'Awake again — brightness restored.'
     }
   };
 

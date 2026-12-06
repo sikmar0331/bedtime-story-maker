@@ -298,3 +298,60 @@
 
 ### 本階段未做
 - 睡前模式、截圖重拍、README（之後階段）。
+
+## 階段 C：睡前模式 — ✅ 完成（2026-12-06）
+
+### UI（`index.html`）
+- `#speech-bar` 內、四個朗讀按鈕下方：`.sleep-row` → `#btn-sleep-mode`（`.btn.btn--secondary.btn--sleep`，☾ 前綴，48px 高；「睡前模式」⇄「離開睡前模式」/ "Bedtime mode" ⇄ "Exit bedtime mode"，`aria-pressed`）、`#sleep-hint`（說明）、`#sleep-lock-hint`（自動鎖定提示，只在睡前模式開啟時顯示）。
+- `</main>` 後：`#sleep-overlay`（全螢幕淡出圖層）內含 `#btn-sleep-wake`「輕點喚醒」/ "Tap to wake"（淡出中／全暗時才顯示；48px 高、16px 字、極淡琥珀色）。
+- `js/sleepmode.js` 在 `ambient.js` 之後、`app.js` 之前載入。CSP、`<meta name="theme-color">` 原值都沒改。
+
+### 狀態機 `js/sleepmode.js`（UMD，全域 `BSMSleepMode`，不碰 DOM）
+```
+off ─enable()→ dim ─onSpeechEnded()→ fading(level 1..4) ─計時→ dark(level 5)
+                ▲ ←── wake() / onSpeechStart()（再播）/ onSpeechStop()（停止、錯誤）──┘
+任何狀態 ─disable()→ off；destroy() 清計時器、釋放 wake lock、移除監聽
+```
+- `createSleepMode({setTimer, clearTimer, now, wakeLock, fadeSeconds, onChange})`，全部可注入。方法：`enable`、`disable`、`onSpeechEnded({tailMinutes, tailFadeSeconds})`、`onSpeechStart`、`onSpeechStop`、`onSpeechPause`、`wake`、`onChange`（回傳取消函式）、`getState`（`{mode, level, enabled, darkAt, wakeLock, reading}`）、`destroy`、`isWakeLockSupported`。通知帶 reason：`enable`／`disable`／`fade-start`／`step`／`dark`／`wake`／`restart`／`stop`。
+- **淡出時間**：分 5 級，第 1 級立刻、最後一級（dark）正好在總長結束時。
+  - 沒有背景聲音延長：總長 **25 秒**（`FADE_SECONDS`）。背景聲音本身照階段 B 在 4 秒內淡出。
+  - 有延長（5／10／20 分鐘）：總長 = 剩餘延長時間 + 背景聲音淡出 25 秒（`TAIL_FADE_SECONDS` = `BSMAmbient.TAIL_FADE`），也就是**畫面正好在聲音淡出結束時全暗**（不早也不晚）。5 級平均分散在這段時間裡，畫面會慢慢越來越暗。
+- 只有在 `dim` 狀態唸完故事才淡出；暫停不淡出；試聽唸完不淡出。
+- 喚醒後回到 `dim`，**不會**自動再出聲；背景聲音的延長**不取消**（照原計畫淡出），要停可以按 `#btn-ambient`。
+
+### App（`js/app.js`）只把狀態轉成 class／status／theme-color
+- body class：`is-sleep-mode`（dim／fading／dark）、`sleep-fading`（fading／dark：圖層接住點擊並以 6 秒 transition 變暗）、`sleep-fade-1`…`sleep-fade-4`、`sleep-fade-end`（全暗，圖層 97% 黑）。沒有 inline style；只用 `classList`。
+- `theme-color`：開啟時 JS 把 `content` 設成 `#05060d`（iOS 狀態列一起變暗），關閉時還原原本的值。
+- `#status`：開啟／關閉、唸完時附加「畫面會慢慢變暗。」、全暗時「晚安，已淡出。輕點螢幕就能喚醒。」、喚醒時「已喚醒，畫面亮度還原了。」。背景聲音淡出完成的訊息若在全暗之後才到，會把兩句接起來，不會蓋掉晚安訊息。
+- 喚醒：輕點畫面任何地方（`#sleep-overlay` 的 click；CSS 給 `cursor: pointer`，iOS 才會對 div 觸發 click）、按「輕點喚醒」、按鍵盤任意鍵（document keydown capture，`preventDefault` 以免同時觸發背後按鈕）。淡出中圖層蓋住整個頁面，所以輕點不會誤按到其他按鈕。喚醒後亮度**立即**還原（transition 只在 `sleep-fading` 時生效），焦點回到「開始朗讀」。全暗時焦點移到「輕點喚醒」。
+- `#btn-play`／`#btn-resume`（click 內）→ `onSpeechStart()`：取消淡出並請求 wake lock。speaker `stopped`／`error` → `onSpeechStop()`；`paused` → `onSpeechPause()`；故事 `ended` → `sleepAfterStory()`（從 `ambient.getState().tail.endsAt` 算剩餘延長時間）。
+- `pagehide` → `onSpeechStop()`：清淡出計時器、釋放 wake lock、回到 dim（狀態機保留，從 bfcache 返回時仍能用）。
+- 重新整理：只還原「偏好開啟」（畫面變暗），**不出聲**、不建立 AudioContext、不請求 wake lock。
+
+### localStorage：獨立 key `bsm.sleep`
+| 欄位 | 預設 | 清理 |
+| --- | --- | --- |
+| `sleepMode` | `false` | 只有布林 `true` 算開啟；字串 `"true"`、1、壞 JSON、陣列 → `false` |
+
+### 睡前模式配色（CSS 變數在 `body.is-sleep-mode` 上覆寫）
+- 背景 `#04050b`→`#070912` 漸層（不放星星）、卡片 `#0b0d18`、正文暗琥珀 `#b4905c`（對卡片約 6:1）、次要字 `#9c7d52`（約 4.7:1）。主要按鈕改深棕底＋琥珀字，沒有發光陰影。插圖與月亮 `filter: brightness(0.3) sepia(0.6)`。`color-scheme: dark`。所有 animation 關閉。字級與觸控尺寸不變（正文 18px、按鈕 48px）。
+
+### Wake Lock（選用，已實作）
+- 有 `navigator.wakeLock` 時，在「開始朗讀」／「繼續」的 click 內 `request('screen')`；朗讀中與淡出中持有；暫停、停止、非睡前模式唸完、**淡出到全暗**、pagehide 時釋放，讓裝置照自己的「自動鎖定」設定熄屏。請求還沒回來就已不需要時，拿到後立刻釋放。
+- 沒有支援、被拒絕（頁面不可見、省電模式）、同步丟例外：都安靜略過，其他功能照常。
+- 頁面切到背景時瀏覽器會自動釋放 wake lock；回來後不會自動重新請求（需要手勢），下次按播放時才會。
+
+### iOS / Safari 限制（未能完全解決，請實機確認）
+- Screen Wake Lock 在 iOS Safari 16.4 之後才有；更舊的 iOS 沒有，螢幕會照「設定 › 螢幕顯示與亮度 › 自動鎖定」熄滅。主畫面 Web App（加入主畫面）模式下的 wake lock 在部分 iOS 版本曾有問題。
+- 螢幕鎖定、切到其他 App 後，Web Speech 朗讀與 Web Audio 背景聲音通常會被暫停或中斷，計時器也會被延後；所以 UI 提示「螢幕自動鎖定後，朗讀與聲音可能會停止；可以在設定中把『自動鎖定』調長」。App 不嘗試繞過（不用隱藏影片、不用 `<audio>` 迴圈等技巧）。
+- 淡出到全暗後 App 釋放 wake lock，之後由裝置自己熄屏／鎖定；此時若背景聲音還在播（延長尚未結束的情況不會發生，因為全暗 = 聲音淡出結束），鎖屏後的行為依 iOS 而定。
+- 網頁無法調整螢幕實體亮度；「變暗」是用黑色半透明圖層與深色配色達成，OLED 螢幕上接近全黑時耗電也會降低。
+- 淡出用 CSS transition（每級 6 秒）；開啟「減少動態效果」時沒有漸變，會一級一級直接變暗。
+
+### 測試
+- 新增 `tests/sleepmode.test.js`（18 項）：fake timer 驗證 enable→dim、唸完→fading 1..4→dark（無延長 25 秒整；有延長 5／10／20 分鐘時，在聲音淡出結束前 1ms 仍是 fading、結束時 dark）、`fadeDurationMs` 清理、wake 立即還原並清計時器、停止／重播取消淡出、暫停不淡出、非睡前模式唸完不淡出、disable 清計時器、destroy 清計時器／監聽／wake lock、onChange 取消訂閱與監聽者例外；wake lock mock（播放時請求、不重複請求、淡出中保留、全暗釋放、停止／暫停／非睡前模式唸完釋放、請求未完成就停止→拿到後立即釋放、不支援／拒絕／丟例外都不丟錯）；storage（`bsm.sleep`、預設關閉、只接受布林 true、壞資料）；靜態檢查（新 id、CSP 一字不差、無 inline style／on*、script 順序、theme-color 原值、i18n 中英、啟動區不出聲（無 unlock／start／play／onSpeechStart）、睡前相關函式不出聲、app.js 無 `.style.`／`setAttribute('style'`、pagehide、停止／暫停／重播的掛鉤、每個 class 都有 CSS、睡前區塊字級 ≥16px、喚醒按鈕 ≥44px、overlay 有 `cursor: pointer`、sleepmode.js 無網路／storage／DOM）。
+- 共 149 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-c.txt`）。
+- WebKit 煙霧測試（375px 淺色系統主題、只連 127.0.0.1、假 speechSynthesis、假 wakeLock）：開啟後 body 為 `is-sleep-mode`、theme-color `#05060d`、正文 18px 琥珀色、無橫向溢出、所有文字 ≥16px；重新整理後仍為睡前模式且 wake lock 請求數 0；播放唸完 → `sleep-fade-1` → `-2` …，輕點畫面立即回到 dim；再播唸完約 25 秒後 `sleep-fade-end`、status「晚安，已淡出…」、wake lock 已釋放；按鍵喚醒；關閉後 class 清空、theme-color 還原 `#1b1440`；英文介面文字正確；頁面 console error 0（Playwright 截圖時注入樣式被 CSP 擋下的訊息除外）。
+
+### 本階段未做
+- 截圖重拍、README／CREDITS 更新（下一階段）。

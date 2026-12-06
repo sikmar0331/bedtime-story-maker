@@ -124,6 +124,11 @@
           <button type="button" class="btn btn--secondary" id="btn-resume" disabled>繼續</button>
           <button type="button" class="btn btn--secondary" id="btn-stop" disabled>停止</button>
         </div>
+        <div class="sleep-row">
+          <button type="button" class="btn btn--secondary btn--sleep" id="btn-sleep-mode" aria-pressed="false" aria-describedby="sleep-hint">睡前模式</button>
+          <p class="hint" id="sleep-hint">畫面會變暗；在睡前模式下唸完故事，畫面與背景聲音會慢慢淡出。</p>
+          <p class="hint" id="sleep-lock-hint" hidden>螢幕自動鎖定後，朗讀與聲音可能會停止；可以在設定中把「自動鎖定」調長。</p>
+        </div>
         <div class="field field--range">
           <label for="speech-rate" id="speech-rate-label">語速 <output id="speech-rate-value" for="speech-rate">1.00</output></label>
           <input type="range" id="speech-rate" name="speech-rate" min="0.7" max="1.2" step="0.05" value="1">
@@ -235,6 +240,11 @@
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </main>
 
+  <!-- 睡前模式淡出時覆蓋整個畫面：輕點任意處喚醒（由 JS 加 class 控制亮度） -->
+  <div class="sleep-overlay" id="sleep-overlay">
+    <button type="button" class="sleep-wake" id="btn-sleep-wake" hidden>輕點喚醒</button>
+  </div>
+
   <footer class="site-footer">
     <p id="footer-license">MIT License · © 2026 sikmar0331</p>
     <p id="footer-original">所有故事與插圖皆為原創。</p>
@@ -246,6 +256,7 @@
   <script src="js/storage.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/ambient.js"></script>
+  <script src="js/sleepmode.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/app.js"></script>
 </body>
