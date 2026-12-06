@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+coverage/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# Never commit the out-of-repo personal-name denylist if it is copied here
+private-banned.txt

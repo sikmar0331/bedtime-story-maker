@@ -1,0 +1,191 @@
+/*
+ * 介面字串（zh-TW / en）與語言切換 — UI strings & language switching.
+ * t(key, vars) 找不到時退回 zh-TW，再退回 key 本身。
+ * UI 字串會在之後的階段補齊。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BSMI18n = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var LANGS = ['zh-TW', 'en'];
+  var FALLBACK = 'zh-TW';
+
+  var DICT = {
+    'zh-TW': {
+      'app.title': '睡前故事產生器',
+      'app.tagline': '為孩子編一個溫柔的晚安故事',
+      'lang.ui': '介面語言',
+      'lang.story': '故事語言',
+      'lang.followUi': '跟隨介面',
+      'lang.zh': '繁體中文',
+      'lang.en': 'English',
+      'form.name': '主角名字',
+      'form.namePlaceholder': '例如：小明',
+      'form.nameHint': '最多 20 個字；空白時使用「{default}」。',
+      'form.type': '主角類型',
+      'form.place': '地點',
+      'form.moral': '寓意',
+      'form.length': '長度',
+      'btn.generate': '產生故事',
+      'btn.again': '再來一篇',
+      'btn.favorite': '加入收藏',
+      'btn.play': '開始朗讀',
+      'btn.pause': '暫停',
+      'btn.resume': '繼續',
+      'btn.stop': '停止',
+      'btn.delete': '刪除',
+      'btn.clearAll': '全部清空',
+      'btn.open': '打開',
+      'btn.aiWrite': '用 AI 寫',
+      'btn.clearKey': '清除金鑰',
+      'story.seed': '故事編號：{seed}',
+      'speech.rate': '語速',
+      'speech.unsupported': '這個瀏覽器不支援朗讀功能，可以改用其他瀏覽器試試看。',
+      'speech.noVoice': '找不到{lang}語音，將使用系統預設聲音。',
+      'status.playing': '朗讀中',
+      'status.paused': '已暫停',
+      'status.stopped': '已停止',
+      'status.ended': '朗讀完畢',
+      'status.saved': '已加入收藏',
+      'status.deleted': '已刪除',
+      'status.cleared': '收藏已全部清空',
+      'status.generated': '新故事產生好了',
+      'fav.title': '我的收藏',
+      'fav.empty': '還沒有收藏的故事。',
+      'fav.confirmClear': '確定要清空所有收藏嗎？這個動作無法復原。',
+      'ai.title': 'AI 寫故事（選用）',
+      'ai.enable': '啟用 AI 寫故事',
+      'ai.key': 'xAI API 金鑰',
+      'ai.model': '模型名稱',
+      'ai.risk': '金鑰只會存在這個瀏覽器的本機儲存空間，請不要在公用裝置使用。每次呼叫會使用你自己的額度並可能產生費用。AI 產生的內容請家長先審閱。',
+      'ai.loading': 'AI 正在寫故事…',
+      'ai.error.disabled': 'AI 寫故事目前是關閉的。',
+      'ai.error.no-key': '請先輸入你的 API 金鑰。',
+      'ai.error.bad-key': 'API 金鑰格式不正確。',
+      'ai.error.auth': '金鑰無效或沒有權限。',
+      'ai.error.rate-limit': '請求太頻繁或額度不足，請稍後再試。',
+      'ai.error.server': 'AI 服務暫時有問題，請稍後再試。',
+      'ai.error.http': 'AI 服務回應錯誤（{status}）。',
+      'ai.error.network': '網路連線失敗。',
+      'ai.error.timeout': '等待太久，已取消。',
+      'ai.error.bad-response': 'AI 回傳的格式無法解析。',
+      'ai.error.empty': 'AI 沒有回傳故事內容。',
+      'ai.error.no-fetch': '這個瀏覽器無法發送網路請求。'
+    },
+    en: {
+      'app.title': 'Bedtime Story Maker',
+      'app.tagline': 'A gentle goodnight story, made just for your child',
+      'lang.ui': 'Interface language',
+      'lang.story': 'Story language',
+      'lang.followUi': 'Same as interface',
+      'lang.zh': '繁體中文',
+      'lang.en': 'English',
+      'form.name': "Hero's name",
+      'form.namePlaceholder': 'e.g. Mia',
+      'form.nameHint': 'Up to 20 characters. If left empty, "{default}" is used.',
+      'form.type': 'Hero type',
+      'form.place': 'Place',
+      'form.moral': 'Gentle lesson',
+      'form.length': 'Length',
+      'btn.generate': 'Make a story',
+      'btn.again': 'Another one',
+      'btn.favorite': 'Save to favorites',
+      'btn.play': 'Read aloud',
+      'btn.pause': 'Pause',
+      'btn.resume': 'Resume',
+      'btn.stop': 'Stop',
+      'btn.delete': 'Delete',
+      'btn.clearAll': 'Clear all',
+      'btn.open': 'Open',
+      'btn.aiWrite': 'Write with AI',
+      'btn.clearKey': 'Clear key',
+      'story.seed': 'Story number: {seed}',
+      'speech.rate': 'Speed',
+      'speech.unsupported': 'Read-aloud is not supported in this browser. Please try another browser.',
+      'speech.noVoice': 'No {lang} voice was found, so the default system voice will be used.',
+      'status.playing': 'Reading aloud',
+      'status.paused': 'Paused',
+      'status.stopped': 'Stopped',
+      'status.ended': 'Finished reading',
+      'status.saved': 'Saved to favorites',
+      'status.deleted': 'Deleted',
+      'status.cleared': 'All favorites cleared',
+      'status.generated': 'Your new story is ready',
+      'fav.title': 'My favorites',
+      'fav.empty': 'No saved stories yet.',
+      'fav.confirmClear': 'Clear all favorites? This cannot be undone.',
+      'ai.title': 'Write with AI (optional)',
+      'ai.enable': 'Enable AI stories',
+      'ai.key': 'xAI API key',
+      'ai.model': 'Model name',
+      'ai.risk': 'Your key is stored only in this browser. Do not use this on a shared device. Each request uses your own quota and may cost money. Please review AI-written stories before reading them to your child.',
+      'ai.loading': 'The AI is writing a story…',
+      'ai.error.disabled': 'AI stories are turned off.',
+      'ai.error.no-key': 'Please enter your API key first.',
+      'ai.error.bad-key': 'That API key does not look valid.',
+      'ai.error.auth': 'The key is invalid or not allowed.',
+      'ai.error.rate-limit': 'Too many requests or quota used up. Please try again later.',
+      'ai.error.server': 'The AI service is having trouble. Please try again later.',
+      'ai.error.http': 'The AI service returned an error ({status}).',
+      'ai.error.network': 'Network connection failed.',
+      'ai.error.timeout': 'It took too long, so the request was cancelled.',
+      'ai.error.bad-response': 'The AI response could not be read.',
+      'ai.error.empty': 'The AI did not return a story.',
+      'ai.error.no-fetch': 'This browser cannot send network requests.'
+    }
+  };
+
+  var current = FALLBACK;
+
+  function normalizeLang(lang) {
+    var s = String(lang || '').toLowerCase();
+    if (s.indexOf('en') === 0) return 'en';
+    return 'zh-TW';
+  }
+
+  function setLang(lang) {
+    current = normalizeLang(lang);
+    return current;
+  }
+
+  function getLang() {
+    return current;
+  }
+
+  // HTML lang 屬性值
+  function htmlLang(lang) {
+    return normalizeLang(lang || current) === 'en' ? 'en' : 'zh-Hant-TW';
+  }
+
+  function format(str, vars) {
+    if (!vars) return str;
+    return str.replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+  }
+
+  function t(key, vars, lang) {
+    var L = lang ? normalizeLang(lang) : current;
+    var table = DICT[L];
+    var s = table && Object.prototype.hasOwnProperty.call(table, key) ? table[key]
+      : (Object.prototype.hasOwnProperty.call(DICT[FALLBACK], key) ? DICT[FALLBACK][key] : key);
+    return format(s, vars);
+  }
+
+  function has(key, lang) {
+    return Object.prototype.hasOwnProperty.call(DICT[normalizeLang(lang || current)], key);
+  }
+
+  return {
+    LANGS: LANGS,
+    DICT: DICT,
+    normalizeLang: normalizeLang,
+    setLang: setLang,
+    getLang: getLang,
+    htmlLang: htmlLang,
+    t: t,
+    has: has
+  };
+});

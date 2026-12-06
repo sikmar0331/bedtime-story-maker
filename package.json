@@ -1,0 +1,15 @@
+{
+  "name": "bedtime-story-maker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A gentle, original bedtime story maker (zh-TW / en). Static web app, no build step.",
+  "license": "MIT",
+  "author": "sikmar0331",
+  "scripts": {
+    "test": "node --test",
+    "samples": "node tools/samples.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
