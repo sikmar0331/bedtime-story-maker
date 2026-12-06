@@ -179,6 +179,23 @@
     return s;
   }
 
+  // 把段落切成句子（比對重複用）：中文以 。！？、英文以 . ! ? 為界；
+  // 去掉首尾空白與引號；忽略極短碎片；英文的 Mr. / Mrs. / Ms. / Dr. 不當句尾。
+  var EDGE_QUOTES = /^[\s"'“”‘’「」『』]+|[\s"'“”‘’「」『』]+$/g;
+  function sentenceKeys(text, lang) {
+    var raw = String(text || '');
+    var parts = lang === 'en'
+      ? raw.replace(/\b(Mr|Mrs|Ms|Dr)\./g, '$1\u0000').split(/(?<=[.!?]["'”’]?)\s+/)
+      : raw.split(/(?<=[。！？])/);
+    var out = [];
+    parts.forEach(function (p) {
+      var s = p.replace(/\u0000/g, '.').replace(EDGE_QUOTES, '');
+      var core = s.replace(/[\s.,!?;:…。，！？、；：—\-"'“”‘’「」『』]/g, '');
+      if (core.length > 1) out.push(s);
+    });
+    return out;
+  }
+
   // ---------- 主函式 ----------
   function generateStory(input) {
     var o = normalizeOptions(input);
@@ -228,12 +245,29 @@
     var plot = moral.plots[plotIndex];
     var slots = DATA.STRUCTURE[o.length];
 
+    // 每個段落位置照舊只消耗一次亂數（kind 與其他抽選的時機都不變）。
+    // 若抽到的範本會產生本篇已出現過的句子或段落，就依序改用同池的下一個範本
+    // （不再消耗亂數 → 可重現；沒有衝突的故事與原本完全相同）。
+    var usedSentences = {};
+    var usedParagraphs = {};
+    function choose(pool) {
+      var start = Math.floor(rng() * pool.length);
+      var first = null;
+      for (var k = 0; k < pool.length; k++) {
+        var text = tidy(fill(pool[(start + k) % pool.length], vars), o.lang);
+        if (first === null) first = text;
+        if (!hasOwn.call(usedParagraphs, text) && !sentenceKeys(text, o.lang).some(function (s) { return hasOwn.call(usedSentences, s); })) return text;
+      }
+      return first;
+    }
     var paragraphs = slots.map(function (slot) {
-      var tpl;
-      if (slot === 'glow') tpl = pick(rng, moral.glow);
-      else if (hasOwn.call(plot, slot)) tpl = Array.isArray(plot[slot]) ? pick(rng, plot[slot]) : plot[slot];
-      else tpl = pick(rng, L.frames[slot]);
-      return tidy(fill(tpl, vars), o.lang);
+      var text;
+      if (slot === 'glow') text = choose(moral.glow);
+      else if (hasOwn.call(plot, slot)) text = Array.isArray(plot[slot]) ? choose(plot[slot]) : tidy(fill(plot[slot], vars), o.lang);
+      else text = choose(L.frames[slot]);
+      usedParagraphs[text] = true;
+      sentenceKeys(text, o.lang).forEach(function (s) { usedSentences[s] = true; });
+      return text;
     });
 
     var title = tidy(fill(pick(rng, moral.titles), vars), o.lang);
@@ -276,6 +310,7 @@
     escapeHtml: escapeHtml,
     listOptions: listOptions,
     generateStory: generateStory,
+    sentenceKeys: sentenceKeys,
     paragraphCounts: { short: DATA.STRUCTURE.short.length, medium: DATA.STRUCTURE.medium.length, long: DATA.STRUCTURE.long.length }
   };
 });

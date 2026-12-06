@@ -60,7 +60,7 @@
         intro: [
           '{name}是一個愛笑的小朋友，口袋裡總是裝滿了好奇心。',
           '{name}是一個喜歡問「為什麼」的小朋友，眼睛亮亮的，像兩顆小星星。',
-          '{name}是一個走路時會輕輕哼歌的小朋友，最喜歡在睡前聽故事。'
+          '{name}是一個走路時會哼著歌的小朋友，最喜歡在睡前聽故事。'
         ],
         goes: '邁開小步子',
         go: '走',
@@ -72,7 +72,7 @@
         kinds: ['小兔子', '小刺蝟', '小狐狸', '小熊', '小浣熊'],
         kindIds: KIND_IDS.animal,
         intro: [
-          '{name}是一隻小小的{kind}，鼻子總是好奇地動來動去。',
+          '{name}是一隻好奇的{kind}，小鼻子總是動來動去。',
           '{name}是一隻圓滾滾的{kind}，最喜歡在草地上翻跟斗。',
           '{name}是一隻耳朵很靈的{kind}，連葉子落地的聲音都聽得見。'
         ],
@@ -107,7 +107,7 @@
         goes: '慢悠悠地飄著',
         go: '飄',
         hands: '軟軟的雲朵手',
-        sleepPose: '把自己捏成一個軟軟的小枕頭，慢慢閉上了眼睛'
+        sleepPose: '把自己捏成一個蓬蓬的小枕頭，慢慢閉上了眼睛'
       },
       star: {
         label: '小星星',
@@ -116,7 +116,7 @@
         intro: [
           '{name}是一顆會眨眼的小星星，身上的光像一盞溫溫的小夜燈。',
           '{name}是一顆從夜空溜下來玩的小星星，走到哪裡，哪裡就亮亮的。',
-          '{name}是一顆小小的星星，笑起來的時候，會發出淡淡的金光。'
+          '{name}是一顆亮晶晶的小星星，笑起來的時候，會發出淡淡的金光。'
         ],
         goes: '一閃一閃地飛著',
         go: '飛',
@@ -227,7 +227,7 @@
         bed: '小木屋窗邊那張暖暖的小床上',
         sights: [
           '山坡上的小房子一間挨著一間，窗戶透出黃黃暖暖的光。',
-          '稻田在月光下亮亮的，像一面一面安靜的小鏡子。',
+          '稻田在月光下閃著光，像一面一面平平的小鏡子。',
           '煙囪冒出一縷縷白煙，空氣裡還留著晚飯的香味。',
           '高高的山圍在村子四周，像幾位打著瞌睡的大巨人在守夜。'
         ],
@@ -306,7 +306,7 @@
         '這個故事發生在很久很久以前，也可能就在昨天晚上。{intro}那天夜裡，晚風悄悄地說：「來{place}吧。」'
       ],
       setting: [
-        '{name}{goes}，沿著{path}來到了{place}。{sight}',
+        '{name}{goes}，沿著{path}一路往前。{sight}',
         '夜晚的{place}好安靜。{sight}仔細聽，還能聽見{sound}。',
         '一到{place}，{name}就忍不住「哇」了一聲。{sight}',
         '{place}在月光下，像蓋上了一條銀色的薄被子。{sight}遠遠的，{sound}。',
@@ -314,7 +314,7 @@
       ],
       meet: [
         '在{spot}，{name}遇見了{friendIntro}。{friend}笑著說：「晚安呀，{name}！歡迎來到{place}。」',
-        '「嗨！」一個溫柔的聲音說。{name}轉頭一看，原來是{friendIntro}。{friend}說，今晚的{place}特別適合散步。',
+        '「嗨！」一個親切的聲音說。{name}轉頭一看，原來是{friendIntro}。{friend}說，今晚的{place}特別適合散步。',
         '{name}正看得入迷，{friendIntro}來到了身邊。{friend}笑瞇瞇地問：「要不要一起走走？」',
         '沒走多遠，{name}就碰到了老朋友{friend}。{name}和{friend}每次見面，都有說不完的話。',
         '{placeAt}有很多夜裡才醒來的朋友，其中最親切的，就是{friendIntro}。{friend}一看見{name}，就開心地打招呼。'
@@ -322,15 +322,15 @@
       wander: [
         '{name}和{friend}一邊走，一邊聊天，聊今天吃了什麼，也聊明天想做什麼。{sight2}',
         '走著走著，{name}發現了好多小驚喜。{sight2}',
-        '一路上，{sound2}，聽起來就像一首輕輕的晚安曲。',
+        '一路上，{sound2}，聽起來就像一首溫柔的晚安曲。',
         '{name}學著{friend}的樣子，放慢腳步，仔細看看{placeAt}的每一個角落。{sight2}',
         '{friend}帶著{name}來到一個地方，說：「這裡是我最喜歡的角落。」{sight2}'
       ],
       homeward: [
         '天越來越晚了，{friend}打了一個小小的呵欠。{name}也揉揉眼睛，說：「該回家睡覺了。」',
         '月亮爬得更高了。{name}和{friend}揮揮手說晚安，約好下次再一起玩。',
-        '回去的路上，{name}一邊{go}，一邊在心裡哼著小小的歌。{sight3}',
-        '{friend}陪{name}走到{path}的盡頭，輕輕說：「晚安，做個好夢。」{name}也輕輕回答：「晚安，謝謝你陪我。」'
+        '回去的路上，{name}一邊{go}，一邊在心裡哼著晚安歌。{sight3}',
+        '{friend}陪{name}走到{path}的盡頭，輕輕說：「晚安，做個好夢。」{name}也小聲回答：「晚安，謝謝你陪我。」'
       ],
       winddown: [
         '風變得好輕好輕，四周的聲音也越來越小。{place}慢慢地、慢慢地，睡著了。',
@@ -340,12 +340,12 @@
         '四周安安靜靜的，只剩下輕輕的呼吸聲。吸氣……吐氣……吸氣……吐氣……'
       ],
       closing: [
-        '{name}回到{bed}，{sleepPose}。月亮輕輕地照著，星星輕輕地眨著。晚安，{name}。晚安，{place}。晚安……',
-        '夜深了。{name}躺在{bed}，想著今天的小冒險，{sleepPose}。風輕輕的，夢也輕輕的。慢慢地……慢慢地……睡著了。',
-        '{name}打了一個大大的呵欠，{sleepPose}。今晚的故事就說到這裡。閉上眼睛，深深吸一口氣，再慢慢吐出來。晚安，好夢。',
-        '月光像一條軟軟的被子，蓋在{place}，也蓋在{name}身上。{name}{sleepPose}。噓……{name}睡著了。你也一起，慢慢地睡吧。',
+        '{name}回到{bed}，{sleepPose}。月亮溫柔地照著，星星輕輕地眨著。晚安，{name}。晚安，{place}。晚安……',
+        '夜深了。{name}躺在{bed}，想著今天的小冒險，{sleepPose}。風輕輕的，夢甜甜的。不知不覺，就睡著了。',
+        '{name}打了一個大大的呵欠，{sleepPose}。今晚的故事就說到這裡。現在換你了：深深吸一口氣，再輕輕吐出來。晚安，好夢。',
+        '月光像一條軟軟的被子，蓋在{place}，也蓋在{name}身上。{name}{sleepPose}。噓……{name}睡著了。你也一起，安心地睡吧。',
         '{name}在{bed}找到一個最舒服的位置，{sleepPose}。星星們放低了聲音，風也放輕了腳步。晚安，親愛的{kind}。晚安，親愛的你。',
-        '今天的{place}好美，今晚的夢也會很美。{name}{sleepPose}，呼吸變得又慢又輕。一、二、三……晚安。'
+        '今晚的{place}好美，{name}的夢一定也很甜。{name}{sleepPose}，呼吸變得又輕又長。一、二、三……晚安。'
       ]
     },
 
@@ -451,7 +451,7 @@
             resolve: '大家一起想辦法，你幫一點、我幫一點，最後終於{helpDone}。{littleShort}開心地說：「謝謝你們，我現在好多了！」'
           },
           {
-            problem: '{name}看見{friend}一個人坐在{spot}，望著天空發呆。原來大家都回家睡覺了，{friend}覺得有點孤單。',
+            problem: '後來，{friend}一個人在{spot}坐了下來，望著天空發呆。原來別的朋友都回家睡覺了，{friend}覺得有點孤單。',
             attempt: '{name}{go}過去，在{friend}旁邊坐下來：「我可以陪你一下嗎？」',
             twist: '一開始，{friend}沒有說話。{name}也不急，就安安靜靜地陪在旁邊，一起聽{soundPlot}。',
             resolve: '過了一會兒，{friend}開始說起今天發生的小事情，{name}認真地聽，偶爾點點頭。說著說著，{friend}的臉上慢慢有了笑容：「有你在旁邊，真好。」'
@@ -475,7 +475,7 @@
         titles: ['{name}的慢慢等', '{place}裡慢慢來的夜晚', '{name}和等一等的魔法'],
         plots: [
           {
-            problem: '{friend}說，今晚{waitWhat}，不過要耐心等一等才看得到。{name}好想馬上看到，一直問：「好了嗎？好了嗎？」',
+            problem: '{friend}說，今晚{waitWhat}，不過要耐心等一等才看得到。{name}好想馬上看到，一直問：「好了嗎？還要等多久呀？」',
             attempt: '{friend}笑著說：「我們一邊等，一邊看看身邊的東西吧。」於是{name}坐在{spot}，聽{soundPlot}，數著天上的星星。',
             twist: '等了好久好久，還是什麼都沒有發生。{name}差點想放棄，可是又告訴自己：再等一下下就好。',
             resolve: '就在這時候，{waitDone}。{name}看得睜大了眼睛，連呼吸都放輕了。好險，剛剛沒有放棄呀。'
@@ -490,7 +490,7 @@
             problem: '{friend}悄悄告訴{name}：「{placeAt}住著{shy}，只要安安靜靜地等，就會出來打招呼喔。」可是{name}興奮得動來動去，弄出好多聲音，{shyShort}一直沒有出來。',
             attempt: '{name}決定試試看。不說話，也不亂動，只是靜靜地坐著，聽{soundPlot}。',
             twist: '過了好一會兒，四周還是靜悄悄的。{name}有一點點想放棄，可是還是繼續安靜地等。',
-            resolve: '忽然，{shyShort}從{shyFrom}輕輕探出頭來，眨了眨眼睛，一點一點地靠了過來。{name}屏住呼吸，對{shyShort}輕輕地笑了笑。'
+            resolve: '忽然，{shyShort}從{shyFrom}輕輕探出頭來，眨了眨眼睛，一點一點地靠了過來。{name}屏住呼吸，對{shyShort}露出最溫柔的微笑。'
           }
         ],
         glow: [
@@ -564,7 +564,7 @@
         kinds: ['bunny', 'hedgehog', 'fox cub', 'bear cub', 'raccoon'],
         kindIds: KIND_IDS.animal,
         intro: [
-          '{name} was a little {kind} with a twitchy, curious nose.',
+          '{name} was a curious {kind} with a twitchy nose.',
           '{name} was a round little {kind} who loved rolling in the soft grass.',
           '{name} was a small {kind} with ears so sharp they could hear a leaf land.'
         ],
@@ -582,7 +582,7 @@
           '{name} was a little robot made of tiny bolts and a great deal of curiosity, and went softly clink-clink with every step.',
           '{name} was a small robot with a springy antenna that spun in circles whenever {name} felt happy.'
         ],
-        goes: 'rolled with a soft whirr',
+        goes: 'whirred and rolled',
         go: 'rolled',
         hands: 'metal hands',
         sleepPose: 'dimmed their chest light to sleepy mode and closed their eyes'
@@ -596,7 +596,7 @@
           '{name} was a plump white cloud who felt like a freshly washed pillow.',
           '{name} was a dreamy little cloud who liked changing shapes to make friends giggle.'
         ],
-        goes: 'drifted slowly',
+        goes: 'drifted gently',
         go: 'drifted',
         hands: 'puffy cloud hands',
         sleepPose: 'fluffed into a soft pillow shape and closed their eyes'
@@ -662,7 +662,7 @@
         shy: 'a shy baby sea turtle', shyShort: 'the baby sea turtle', shyFrom: 'from the edge of the waves',
         bed: 'inside a big seashell that rocked like a cradle',
         sights: [
-          'The waves rolled in and out, soft and slow, as if the sea were breathing.',
+          'The waves rolled in and out, gentle and slow, as if the sea were breathing.',
           'Moonlight laid a shining silver road across the water.',
           'Tiny shells glittered in the sand like scattered buttons.',
           'Far away, a lighthouse blinked its gentle light, on and off, as if saying good night.'
@@ -688,11 +688,11 @@
         waitDone: 'one, two, three silver streaks drew soft lines across the sky, and the meteor shower began',
         build: 'a stardust tower', buildShort: 'the stardust tower', material: 'bright bits of stardust',
         shy: 'a shy little comet', shyShort: 'the little comet', shyFrom: 'from behind the moon',
-        bed: 'in a cozy cloud of stardust, soft as a quilt',
+        bed: 'in a fluffy cloud of stardust, soft as a quilt',
         sights: [
-          'Planets floated by like giant, colorful balloons.',
+          'Planets bobbed by like giant, colorful balloons.',
           'Stars glittered everywhere, near and far, like sugar spilled on dark blue velvet.',
-          'A soft purple cloud of stardust drifted slowly past, like cotton candy.',
+          'A soft purple cloud of stardust went sailing past, like cotton candy.',
           'Far below, the Earth glowed blue and green, like a marble having a nap.'
         ],
         sounds: ['the stars humming a faint, tinkly tune', 'the gentle whoosh of a passing comet', 'a far-off nebula rustling softly'],
@@ -719,14 +719,14 @@
         bed: 'in a warm little bed beside the cottage window',
         sights: [
           'Little houses sat along the hillside, their windows glowing warm and yellow.',
-          'The rice fields shimmered under the moon like quiet mirrors.',
+          'The rice fields shimmered under the moon like smooth silver mirrors.',
           'Wisps of smoke curled up from the chimneys, still smelling of supper.',
           'The mountains stood all around like big, sleepy giants keeping watch.'
         ],
         sounds: ['frogs singing in the rice fields', 'a wind chime tinkling on a porch', 'a far-off dog giving one last sleepy woof'],
         friends: [
           ['Grandma Goat', 'a goat who made the best warm tea'],
-          ['Big Yellow Dog', 'a big yellow dog with a wagging tail'],
+          ['Big Yellow Dog', 'a cheerful dog whose tail never stopped wagging'],
           ['the bell-ringing squirrel', 'an old squirrel who rang the village bell each evening']
         ]
       },
@@ -798,16 +798,16 @@
         'This story happened once upon a time, or maybe just last night. {intro} That evening, the night breeze whispered, "Come and see {place}."'
       ],
       setting: [
-        '{name} {goes} along {path}, all the way to {place}. {sight}',
-        '{Place} was quiet and still tonight. {sight} If {name} listened closely, there was {sound}.',
+        '{name} {goes} along {path}, breathing in the cool night air. {sight}',
+        '{Place} was quiet and still tonight. {sight} Listening closely, {name} could just make out {sound}.',
         'As soon as {name} arrived, a little "wow" slipped out. {sight}',
         'Moonlight lay over {place} like a thin silver blanket. {sight} Somewhere close by, {name} could hear {sound}.',
         '{name} {goes} along {path}, looking this way and that. {sight}'
       ],
       meet: [
         '{SpotAt}, {name} met {friendIntro}. "Good evening, {name}!" {friend} said with a smile. "Welcome to {place}."',
-        '"Hello there!" said a gentle voice. {name} turned around and saw {friendIntro}. {Friend} said that tonight was a perfect night for a stroll.',
-        'While {name} was busy looking around, {friendIntro} came over to say hello. "Would you like some company?" asked {friend}.',
+        '"Hello there!" called a friendly voice. {name} turned around and saw {friendIntro}. {Friend} said that tonight was a perfect night for a stroll.',
+        'While {name} was gazing around, {friendIntro} came over to say hello. "Shall we take a little walk together?" asked {friend}.',
         'Before long, {name} bumped into an old friend: {friendIntro}. Whenever {name} and {friend} met, they always had plenty to talk about.',
         'Lots of friends were awake at night {placeIn}, and one of the kindest was {friendIntro}. {Friend} spotted {name} right away and waved hello.'
       ],
@@ -821,7 +821,7 @@
       homeward: [
         'It was getting late. {Friend} gave a tiny yawn, and {name} rubbed their eyes. "Time to head home to bed," {name} said.',
         'The moon had climbed higher now. {name} and {friend} waved good night and promised to play again soon.',
-        'On the way home, {name} {goes} along, humming a quiet little song. {sight3}',
+        'All the way home, {name} hummed a sleepy little tune. {sight3}',
         '{Friend} went with {name} to the end of {path} and said softly, "Good night. Sweet dreams." "Good night," {name} whispered back. "Thank you for tonight."'
       ],
       winddown: [
@@ -832,12 +832,12 @@
         'Everything was hushed. There was only the sound of slow, gentle breathing. Breathe in… and out… in… and out…'
       ],
       closing: [
-        '{name} snuggled down {bed} and {sleepPose}. The moon shone softly. The stars twinkled softly. Good night, {name}. Good night, {placeBare}. Good night…',
-        'The night grew deep and still. {name} lay {bed}, thinking about the little adventure. Then {name} {sleepPose}. The wind was soft, and so were the dreams. Slowly… slowly… {name} drifted off to sleep.',
-        "{name} gave a great big yawn and {sleepPose}. And that's where tonight's story ends. Close your eyes, take a slow breath in, and let it gently out. Good night, and sweet dreams.",
-        'Moonlight spread over {place} like a soft quilt, and over {name}, too. {name} {sleepPose}. Shh… {name} is asleep now. You can drift off too, slowly, slowly.',
-        '{name} found the coziest spot {bed} and {sleepPose}. The stars lowered their voices, and the wind tiptoed by. Good night, dear little {kind}. Good night, dear you.',
-        "{Place} was lovely tonight, and tonight's dreams will be lovely too. {name} {sleepPose}, breathing slow and soft. One… two… three… good night."
+        '{name} snuggled down {bed}. Then {name} {sleepPose}. The moon glowed gently, and the stars twinkled. Good night, {name}. Good night, {placeBare}. Good night…',
+        'The night grew deep and still. {name} lay {bed}, thinking about the little adventure. Then {name} {sleepPose}. The wind hushed, and the dreams came drifting in. Slowly… slowly… {name} fell asleep.',
+        "{name} gave a great big yawn and {sleepPose}. And that's where tonight's story ends. Now it's your turn: snuggle in, take a slow breath in, and let it gently out. Good night, and sweet dreams.",
+        'Moonlight spread over {place} like a silver quilt, and over {name}, too. {name} {sleepPose}. Shh… {name} was fast asleep. Now you can drift off too, slowly, slowly.',
+        '{name} wriggled into the comfiest spot {bed}, then {sleepPose}. The stars lowered their voices, and the wind tiptoed by. Good night, dear little {kind}. Good night, dear you.',
+        "{Place} had been so beautiful tonight, and {name}'s dreams were sure to be sweet ones. {name} {sleepPose}, breathing slow and deep. One… two… three… good night."
       ]
     },
 
@@ -943,7 +943,7 @@
             resolve: 'Together they thought and tried, until at last they {helpDone}. "Thank you," said {littleShort}. "I feel so much better now!"'
           },
           {
-            problem: '{name} saw {friend} sitting alone {spotAt}, staring up at the sky. Everyone else had gone home to bed, and {friend} felt a little lonely.',
+            problem: 'A little later, {friend} sat down alone {spotAt}, staring up at the sky. All the other night friends had gone home to bed, and {friend} felt a little lonely.',
             attempt: '{name} {go} over and settled down nearby. "May I keep you company for a while?"',
             twist: "At first, {friend} didn't say anything. {name} didn't hurry. The two of them simply sat quietly together, listening to {soundPlot}.",
             resolve: 'After a while, {friend} began to talk about the little things that had happened that day, and {name} listened carefully, nodding now and then. Bit by bit, a smile appeared. "It\'s so nice having you here," said {friend}.'
@@ -956,7 +956,7 @@
           }
         ],
         glow: [
-          '{name} felt warm all over, as if a tiny fireplace were glowing inside. Being gentle with others made {name} feel gentle and warm, too.',
+          '{name} felt warm all over, as if a tiny fireplace were glowing inside. Being kind to someone else, it turned out, could make your own heart feel lighter, too.',
           '"You noticed someone needed help," said {friend}. "That was a very kind thing to do." {name} smiled a small, soft smile.',
           'A little kindness is like a pebble dropped into a pond: the ripples spread out, wider and wider. Tonight, {place} was a little warmer because of {name}.',
           '{name} thought that being kind didn\'t take great strength. Sometimes all it took was asking, "Are you okay?"'
@@ -967,7 +967,7 @@
         titles: ['{name} Waits for Something Wonderful', 'Slowly, Slowly {placeIn}', '{name} and the Patient Night'],
         plots: [
           {
-            problem: '{Friend} said that tonight {waitWhat}, but it would take some patient waiting. {name} wanted to see it right now! "Is it time yet? Is it time yet?"',
+            problem: '{Friend} said that tonight {waitWhat}, but it would take some patient waiting. {name} wanted to see it right now! "Is it time yet? How much longer?"',
             attempt: '{Friend} chuckled. "While we wait, let\'s notice what\'s around us." So {name} settled down {spotAt}, listening to {soundPlot} and counting the stars.',
             twist: 'They waited, and waited, and still nothing happened. {name} almost wanted to give up, but whispered, "Just a little bit longer."',
             resolve: "And then, {waitDone}. {name}'s eyes grew wide, and {name} hardly dared to breathe. It was worth every moment of waiting."

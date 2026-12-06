@@ -141,3 +141,51 @@
 ### 留給下一階段
 - 故事文句品質（例如「一隻小小的小熊」重複、句子重複等）本階段未動。
 - `tools/shots.py` 截圖尚未重拍（動物截圖目前仍是舊的通用圖）。
+
+## 修正 2b：減少同篇重複句／詞、修順生硬句（中英）— ✅ 完成（2026-12-06）
+
+### 範圍
+只改文句與組裝時的去重；**插圖、kind 順序、kindId 選法、亂數消耗順序都沒動**。seed=1 + animal/garden/kindness/medium 仍是小熊 / bear cub。
+
+### 範本修改（`js/story-data.js`，系統性檢查全部中英範本）
+- **疊字「小小的小X」**：動物 intro 改「{name}是一隻好奇的{kind}，小鼻子總是動來動去。」；星星 intro「一顆小小的星星」→「一顆亮晶晶的小星星」（避開開場的「小小的計畫」）。英文 animal intro 改 "a curious {kind} with a twitchy nose"（避開開場 "a little adventure"）。
+- **路徑已含地名又「來到了{place}」**：中文 setting →「沿著{path}一路往前」；英文 "all the way to {place}" → "breathing in the cool night air"。
+- **顯眼詞連用**：英文收尾 "shone softly / twinkled softly" → "The moon glowed gently, and the stars twinkled."；meet "busy looking around" → "gazing around"（配角蜜蜂阿姨介紹已有 busy）；"lovely … lovely" 收尾改寫；"soft/cozy/quiet/gentle/slowly/drifted/floated/warm" 在同段撞詞的地方逐一換字（機器人 goes → "whirred and rolled"、雲朵 → "drifted gently"、太空 sights、海邊 sight、村莊 sight、太空床、大黃狗介紹、"Hello there!" 的聲音、分享 glow…）。中文：收尾「輕輕地照著，輕輕地眨著」→「溫柔地照著，輕輕地眨著」、「風輕輕的，夢也輕輕的。慢慢地……慢慢地……」→「風輕輕的，夢甜甜的。不知不覺，就睡著了。」、「閉上眼睛…慢慢吐出來」（與 sleepPose 的「慢慢閉上了眼睛」撞）→「現在換你了：深深吸一口氣，再輕輕吐出來」、雲朵 sleepPose「軟軟的」→「蓬蓬的」（與床鋪「軟軟的青苔」撞）、「哼著小小的歌」→「哼著晚安歌」、「輕輕說…也輕輕回答」→「也小聲回答」、耐心結局「輕輕探出頭…輕輕地笑」→「露出最溫柔的微笑」、「溫柔的聲音」vs.「又大又溫柔的北極熊媽媽」→「親切的聲音」、山村「好安靜…安靜的小鏡子」→「平平的小鏡子」。
+- **時態／彆扭收尾**：英文 "The garden was lovely tonight, and tonight's dreams will be lovely too." → "The garden had been so beautiful tonight, and Mia's dreams were sure to be sweet ones."；"Shh… {name} is asleep now." → "was fast asleep"；"snuggled down … and curled up … and closed" 兩個 and 串接 → 拆成兩句。中文「今天的{place}好美，今晚的夢也會很美」→「今晚的{place}好美，{name}的夢一定也很甜」。
+- **文法**：英文 setting "there was frogs singing…" → "Listening closely, {name} could just make out {sound}."
+- **完全重複的句子**：耐心情節「好了嗎？好了嗎？」／"Is it time yet? Is it time yet?" → 「好了嗎？還要等多久呀？」／"Is it time yet? How much longer?"。meet 的 "Would you like some company?" 與善良情節 "May I keep you company…" 撞詞 → "Shall we take a little walk together?"
+- **情節銜接**：善良情節 2 原本「{name}看見{friend}一個人坐在…」緊接在「{friend}來到身邊／一起走走」之後很突兀 → 改成「後來，{friend}一個人在{spot}坐了下來…原來別的朋友都回家睡覺了」（英文 "A little later, {friend} sat down alone…"）。注意：不能寫「其他」——含「他」字，會被代名詞測試擋下。
+
+### 組裝邏輯（`js/story.js`）
+- 新增 `sentenceKeys(text, lang)`（也匯出）：中文以 。！？、英文以 . ! ?（後面可接引號）分句，Mr./Mrs./Ms./Dr. 不當句尾，去首尾空白／引號，忽略 ≤1 字碎片。
+- 每個段落位置**仍只呼叫一次 `rng()`**（與原本 `pick()` 相同）。若抽到的範本會產生本篇已出現的段落或句子，就依序改用同池下一個範本（不再消耗亂數）；整池都衝突時用原抽選。→ 可重現、kind 與其他抽選時機不變。
+- 與 git HEAD 比對 21,600 篇（2 語言 × 5 類型 × 6 地點 × 6 寓意 × 3 長度 × 20 seed）：**kindId／kind 0 差異、plot 0 差異**；去重保護在目前素材下 0 次觸發（只是安全網）。故事文字的差異全部來自上面的範本改寫，因此所有用到被改範本的舊 seed，文句會變（結構、角色、種類、情節不變）。
+
+### 測試
+- 新增 `tests/repetition.test.js`（7 項）：自帶分句器的健全性檢查；72 seed × 5 類型 × 3 長度 × 2 語言（地點×寓意輪替全覆蓋）無重複段落／句子；全巢狀 2×5×6×6×3 × 7 seed 無重複；seed 1/3 中文不得有「小小的小(熊|兔子|刺蝟|狐狸|浣熊)」「花園小徑來到了花園」且仍是熊；seed 1/3 英文不得有 "all the way to the garden"、"little little"、同段 softly/busy/lovely 超過 1 次、"will be lovely"；範本層級靜態檢查；去重不影響 kindId／可重現。
+- 共 **87 項全綠**（`../bedtime-story-maker-report/test-output-fix2b.txt`；個資掃描有執行，0 skip）。
+
+### 修正前 → 修正後 對照（type=animal, place=garden, moral=kindness, length=medium；小花 / Mia）
+**中文 seed=1**
+1. 「小花是一隻小小的小熊，鼻子總是好奇地動來動去。」→「小花是一隻好奇的小熊，小鼻子總是動來動去。」
+2. 「小花蹦蹦跳跳地，沿著鋪著小石子的花園小徑來到了花園。」→「小花蹦蹦跳跳地，沿著鋪著小石子的花園小徑一路往前。」
+3. 「小花看見蜜蜂阿姨一個人坐在玫瑰花叢旁邊，望著天空發呆。原來大家都回家睡覺了…」→「後來，蜜蜂阿姨一個人在玫瑰花叢旁邊坐了下來，望著天空發呆。原來別的朋友都回家睡覺了…」
+4. 「月亮輕輕地照著，星星輕輕地眨著。」→「月亮溫柔地照著，星星輕輕地眨著。」
+
+**英文 seed=1**
+1. "Mia hopped and scampered along the pebbly garden path, all the way to the garden." → "Mia hopped and scampered along the pebbly garden path, breathing in the cool night air."
+2. "The moon shone softly. The stars twinkled softly." → "The moon glowed gently, and the stars twinkled."
+3. "While Mia was busy looking around, a bee who had been busy all day… "Would you like some company?"" → "While Mia was gazing around, a bee who had been busy all day… "Shall we take a little walk together?""
+4. "Mia snuggled down on a big, soft leaf … and curled up into a cozy ball and closed their eyes." → "Mia snuggled down on a big, soft leaf in a corner of the garden. Then Mia curled up into a cozy ball and closed their eyes."
+
+**中文 seed=3**
+1. 「小花是一隻小小的小熊…」→「小花是一隻好奇的小熊，小鼻子總是動來動去。」
+2. 「今天的花園好美，今晚的夢也會很美。」→「今晚的花園好美，小花的夢一定也很甜。」
+
+**英文 seed=3**
+1. "Mia was a little bear cub with a twitchy, curious nose." → "Mia was a curious bear cub with a twitchy nose."
+2. "The garden was lovely tonight, and tonight's dreams will be lovely too." → "The garden had been so beautiful tonight, and Mia's dreams were sure to be sweet ones."
+
+### 留給下一階段
+- `tools/shots.py` 截圖未重拍（故事文字與動物插圖都已變）。
+- `../bedtime-story-maker-report/story-samples.txt` 是舊文句，可用 `npm run samples` 重產。
