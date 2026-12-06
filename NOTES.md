@@ -90,3 +90,31 @@
 
 ### 待做
 - `tools/shots.py` 截圖（本階段依指示未做）。
+
+## 階段 2d：Playwright WebKit iPhone 截圖與 metrics — ✅ 完成（2026-12-06）
+
+### `tools/shots.py`
+- 執行：`/workspace/mowing-tender/venv-tools/bin/python tools/shots.py`（可用 `--out DIR` 重複指定輸出；預設 `../bedtime-story-maker-report/shots/` 與 `docs/screenshots/`，先寫第一份再複製）。
+- 標準庫 `ThreadingHTTPServer` 只綁 127.0.0.1（隨機埠），結束時 shutdown。所有非本機 request 一律 abort 並記錄（本次 0 筆）。不填金鑰、不按「用 AI 寫」，06 場景會 assert 金鑰空白、開關關閉。
+- 裝置：`playwright.devices['iPhone 13' / 'iPhone 14']`（pop `default_browser_type`，只用 webkit）× `color_scheme` light/dark，locale zh-TW、timezone Asia/Taipei；device_scale_factor 用裝置預設（3）。
+- 主角名字用「小花」；動物／花園／善良／中篇。
+- 03 朗讀中：headless WebKit 無真實語音，用既有 class 模擬：`#story-panel.is-playing`、`body.is-playing`、倒數第三段 `.is-reading`、`#status` = `BSMI18n.t('status.playing')`、開始/繼續停用、暫停/停止啟用；截完還原。`#status` 位於頁尾附近，不在該畫面內（值記在 metrics `statusText`）。
+- 頁面 CSP 禁止 eval，`page.wait_for_function(字串)` 會失敗 → 改用 `wait_until()`（Python 端輪詢 `page.evaluate`）。**沒有使用 `bypass_csp`**，截圖時 CSP 照常生效。
+- Playwright 在 WebKit 每次 `page.screenshot()` 會注入自己的 `<style>`，被 `style-src 'self'` 拒絕並產生 1 則 console error（試過 `caret='initial'`、`animations='allow'` 皆仍出現）。腳本只把「截圖呼叫期間」出現的 `Refused to apply a stylesheet` 歸為工具副作用（`playwrightScreenshotCspNotices`，本次 24 則 = 24 張），其餘時間的 console error 仍計入錯誤。
+
+### 截圖（24 張，兩處內容相同）
+`{iphone13|iphone14}-{light|dark}-{01-form|02-story|03-playing|04-favorites|05-english|06-ai}.png`，另有 `metrics.json`、`METRICS.md`。
+
+### metrics 摘要（WebKit 27.2、Playwright 1.65；iPhone 13/14 × light/dark 各 6 場景，另 360／375／390 × 664 各 3 場景）
+- `scrollWidth <= innerWidth`：全部 true（最大差 0px）。
+- 可點元素最小高度：44px（收藏列表的 `.btn--small`「打開／刪除」）；無寬度 < 44px 的元素。checkbox 以 `.field--check` 整列計算可點範圍。
+- 可見文字最小字級：16px（全部 ≥ 16，含 label、`.hint`、收藏 meta、風險說明、頁尾）。
+- pageerror 0、console error 0、Web Speech 相關無害訊息 0、Playwright 截圖 CSP 副作用 24。
+- 不需修改 CSS。
+
+### 測試
+- `tests/scan.test.js` 的外部 URL 掃描原本會命中 `shots.py` 的本機伺服器網址 → 允許 loopback（`127.0.0.1`、`localhost`），其他規則不變。
+- 71 項全綠（`../bedtime-story-maker-report/test-output-p2d.txt`；個資關鍵字掃描有執行，未 skip）。
+
+### 觀察（未修改）
+- 動物主角的故事文字可能是「小熊」等不同動物，但 `hero-animal.svg` 是兔子造型，圖文不完全一致；之後可考慮讓插圖改成通用小動物或依故事選圖。

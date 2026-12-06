@@ -1,0 +1,1300 @@
+{
+  "generatedAt": "2026-12-06T08:30:45+08:00",
+  "timezone": "Asia/Taipei",
+  "webkitVersion": "27.2",
+  "playwrightVersion": "1.65.3",
+  "screenshots": [
+    "iphone13-light-01-form.png",
+    "iphone13-light-02-story.png",
+    "iphone13-light-03-playing.png",
+    "iphone13-light-04-favorites.png",
+    "iphone13-light-05-english.png",
+    "iphone13-light-06-ai.png",
+    "iphone13-dark-01-form.png",
+    "iphone13-dark-02-story.png",
+    "iphone13-dark-03-playing.png",
+    "iphone13-dark-04-favorites.png",
+    "iphone13-dark-05-english.png",
+    "iphone13-dark-06-ai.png",
+    "iphone14-light-01-form.png",
+    "iphone14-light-02-story.png",
+    "iphone14-light-03-playing.png",
+    "iphone14-light-04-favorites.png",
+    "iphone14-light-05-english.png",
+    "iphone14-light-06-ai.png",
+    "iphone14-dark-01-form.png",
+    "iphone14-dark-02-story.png",
+    "iphone14-dark-03-playing.png",
+    "iphone14-dark-04-favorites.png",
+    "iphone14-dark-05-english.png",
+    "iphone14-dark-06-ai.png"
+  ],
+  "summary": {
+    "allNoHorizontalOverflow": true,
+    "maxScrollWidthMinusInnerWidth": 0,
+    "minTapHeight": {
+      "desc": "button",
+      "height": 44,
+      "width": 64.02,
+      "via": null
+    },
+    "allTapHeightOk": true,
+    "tapTargetsNarrowerThan44": [],
+    "minFont": {
+      "desc": "p#app-tagline.site-tagline",
+      "px": 16
+    },
+    "allFontOk": true,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "benignSpeechMessages": 0,
+    "playwrightScreenshotCspNotices": 24,
+    "blockedNonLocalRequests": []
+  },
+  "runs": [
+    {
+      "device": "iPhone 13",
+      "colorScheme": "light",
+      "scenes": {
+        "01-form": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "02-story": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "03-playing": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "statusText": "朗讀中"
+        },
+        "04-favorites": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "05-english": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "06-ai": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "aiState": {
+            "key": "",
+            "enabled": false,
+            "aiWriteDisabled": true
+          }
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": [
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ]
+      }
+    },
+    {
+      "device": "iPhone 13",
+      "colorScheme": "dark",
+      "scenes": {
+        "01-form": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "02-story": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "03-playing": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "statusText": "朗讀中"
+        },
+        "04-favorites": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "05-english": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "06-ai": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "aiState": {
+            "key": "",
+            "enabled": false,
+            "aiWriteDisabled": true
+          }
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": [
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ]
+      }
+    },
+    {
+      "device": "iPhone 14",
+      "colorScheme": "light",
+      "scenes": {
+        "01-form": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "02-story": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "03-playing": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "statusText": "朗讀中"
+        },
+        "04-favorites": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "05-english": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "06-ai": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "aiState": {
+            "key": "",
+            "enabled": false,
+            "aiWriteDisabled": true
+          }
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": [
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ]
+      }
+    },
+    {
+      "device": "iPhone 14",
+      "colorScheme": "dark",
+      "scenes": {
+        "01-form": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "02-story": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "03-playing": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 37,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "statusText": "朗讀中"
+        },
+        "04-favorites": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "05-english": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 18,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 40,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "06-ai": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "aiState": {
+            "key": "",
+            "enabled": false,
+            "aiWriteDisabled": true
+          }
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": [
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 664
+      },
+      "baseDevice": "iPhone 13",
+      "colorScheme": "light",
+      "scenes": {
+        "form": {
+          "innerWidth": 360,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 156.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "story+fav+aiOpen": {
+          "innerWidth": 360,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "english": {
+          "innerWidth": 360,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 664
+      },
+      "baseDevice": "iPhone 13",
+      "colorScheme": "light",
+      "scenes": {
+        "form": {
+          "innerWidth": 375,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 375,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 164.13,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "story+fav+aiOpen": {
+          "innerWidth": 375,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 375,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "english": {
+          "innerWidth": 375,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 375,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 664
+      },
+      "baseDevice": "iPhone 13",
+      "colorScheme": "light",
+      "scenes": {
+        "form": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 16,
+          "minTapHeight": {
+            "desc": "button#btn-generate",
+            "height": 48,
+            "width": 171.63,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 28,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 16,
+            "favMeta": null,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "story+fav+aiOpen": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 64.02,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        },
+        "english": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 23,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 46,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": []
+      }
+    }
+  ]
+}

@@ -74,7 +74,7 @@ test('no private keywords anywhere (private-banned.txt, skipped if missing)', (t
   assert.deepEqual(hits, []);
 });
 
-test('no external URLs except the xAI endpoint and GitHub links in README/CREDITS', () => {
+test('no external URLs except the xAI endpoint, loopback, and GitHub links in README/CREDITS', () => {
   const URL_RE = /\bhttps?:\/\/[^\s"'`)<>\]]+/gi;
   const SVG_NS = ['www.w3.org/2000/svg', 'www.w3.org/1999/xlink']; // XML namespace identifiers, never fetched
   const hits = [];
@@ -85,7 +85,8 @@ test('no external URLs except the xAI endpoint and GitHub links in README/CREDIT
       const rest = url.replace(/^https?:\/\//i, '');
       const ok = url.startsWith('https://api.x.ai') ||
         (isDoc && url.startsWith('https://') && /^github\.com(\/|$)/i.test(rest)) ||
-        SVG_NS.includes(rest);
+        SVG_NS.includes(rest) ||
+        /^(127\.0\.0\.1|localhost)([:/]|$)/i.test(rest); // loopback（截圖腳本的本機伺服器），不是外部網址
       if (!ok) hits.push(`${f.rel}:${lineOf(f.text, m.index)} ${url}`);
     }
   }
