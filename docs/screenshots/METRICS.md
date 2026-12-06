@@ -1,6 +1,6 @@
 # 截圖 metrics（自動產生：`tools/shots.py`）
 
-- 時間（Asia/Taipei）：2026-12-06T08:30:45+08:00
+- 時間（Asia/Taipei）：2026-12-06T09:51:52+08:00
 - 瀏覽器：WebKit 27.2（Playwright 1.65.3）
 - 截圖數：24
 
