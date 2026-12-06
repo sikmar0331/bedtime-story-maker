@@ -75,7 +75,10 @@
     "consoleErrors": 0,
     "benignSpeechMessages": 0,
     "playwrightScreenshotCspNotices": 44,
-    "blockedNonLocalRequests": []
+    "blockedNonLocalRequests": [],
+    "wakeLayoutChecks": 15,
+    "wakeLayoutFailures": [],
+    "allWakeLayoutOk": true
   },
   "runs": [
     {
@@ -467,6 +470,44 @@
             "wakeHidden": true,
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0)"
+          },
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1258.16,
+              "bottom": 1336.53,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1184.97,
+              "bottom": 1234.16,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone13 light 09-sleep-dim"
           }
         },
         "10-sleep-dark": {
@@ -484,7 +525,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -509,7 +550,45 @@
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0.97)"
           },
-          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward"
+          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward",
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 137.98,
+              "right": 252,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 569.16,
+              "bottom": 647.53,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 495.97,
+              "bottom": 545.16,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone13 light 10-sleep-dark"
+          }
         }
       },
       "log": {
@@ -921,6 +1000,44 @@
             "wakeHidden": true,
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0)"
+          },
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1257.91,
+              "bottom": 1336.28,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1184.72,
+              "bottom": 1233.91,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone13 dark 09-sleep-dim"
           }
         },
         "10-sleep-dark": {
@@ -938,7 +1055,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -963,7 +1080,45 @@
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0.97)"
           },
-          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward"
+          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward",
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 137.98,
+              "right": 252,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 569.91,
+              "bottom": 648.28,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 496.72,
+              "bottom": 545.91,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone13 dark 10-sleep-dark"
+          }
         }
       },
       "log": {
@@ -1375,6 +1530,44 @@
             "wakeHidden": true,
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0)"
+          },
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1257.91,
+              "bottom": 1336.28,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1184.72,
+              "bottom": 1233.91,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone14 light 09-sleep-dim"
           }
         },
         "10-sleep-dark": {
@@ -1392,7 +1585,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -1417,7 +1610,45 @@
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0.97)"
           },
-          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward"
+          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward",
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 137.98,
+              "right": 252,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 569.91,
+              "bottom": 648.28,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 496.72,
+              "bottom": 545.91,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone14 light 10-sleep-dark"
+          }
         }
       },
       "log": {
@@ -1829,6 +2060,44 @@
             "wakeHidden": true,
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0)"
+          },
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1258.72,
+              "bottom": 1337.09,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1185.53,
+              "bottom": 1234.72,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone14 dark 09-sleep-dim"
           }
         },
         "10-sleep-dark": {
@@ -1846,7 +2115,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -1871,7 +2140,45 @@
             "wakeText": "輕點喚醒",
             "overlayBg": "rgba(0, 0, 0, 0.97)"
           },
-          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward"
+          "simulated": "fake speechSynthesis + page.clock.run_for fast-forward",
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 137.98,
+              "right": 252,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 569.72,
+              "bottom": 648.09,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 496.53,
+              "bottom": 545.72,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone14 dark 10-sleep-dark"
+          }
         }
       },
       "log": {
@@ -2131,7 +2438,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1285.53,
+              "bottom": 1363.91,
+              "left": 12,
+              "right": 348,
+              "width": 336,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1212.34,
+              "bottom": 1261.53,
+              "left": 12,
+              "right": 348,
+              "width": 336,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "360x664 light sleepDim"
+          }
         },
         "sleepDark": {
           "innerWidth": 360,
@@ -2148,7 +2493,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -2164,7 +2509,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 122.98,
+              "right": 237,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 1285.53,
+              "bottom": 1363.91,
+              "left": 12,
+              "right": 348,
+              "width": 336,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 1212.34,
+              "bottom": 1261.53,
+              "left": 12,
+              "right": 348,
+              "width": 336,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "360x664 light sleepDark"
+          }
         }
       },
       "log": {
@@ -2412,7 +2795,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1258.16,
+              "bottom": 1336.53,
+              "left": 12,
+              "right": 363,
+              "width": 351,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1184.97,
+              "bottom": 1234.16,
+              "left": 12,
+              "right": 363,
+              "width": 351,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "375x664 light sleepDim"
+          }
         },
         "sleepDark": {
           "innerWidth": 375,
@@ -2429,7 +2850,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -2445,7 +2866,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 130.48,
+              "right": 244.5,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 1258.16,
+              "bottom": 1336.53,
+              "left": 12,
+              "right": 363,
+              "width": 351,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 1184.97,
+              "bottom": 1234.16,
+              "left": 12,
+              "right": 363,
+              "width": 351,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "375x664 light sleepDark"
+          }
         }
       },
       "log": {
@@ -2693,7 +3152,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": false,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "visible",
+            "footerVisible": true,
+            "footerHidden": false,
+            "footerBox": {
+              "top": 1257.72,
+              "bottom": 1336.09,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "睡前模式已開啟，畫面變暗了。",
+            "statusBox": {
+              "top": 1184.53,
+              "bottom": 1233.72,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "390x664 light sleepDim"
+          }
         },
         "sleepDark": {
           "innerWidth": 390,
@@ -2710,7 +3207,7 @@
           },
           "tapTargetsNarrowerThan44": [],
           "tapHeightOk": true,
-          "textElementsSampled": 46,
+          "textElementsSampled": 44,
           "minFont": {
             "desc": "p#app-tagline.site-tagline",
             "px": 16
@@ -2726,7 +3223,45 @@
             "footer": 16,
             "status": 16
           },
-          "fontOk": true
+          "fontOk": true,
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "輕點喚醒",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 137.98,
+              "right": 252,
+              "width": 114.02,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 1257.72,
+              "bottom": 1336.09,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "晚安，已淡出。輕點螢幕就能喚醒。",
+            "statusBox": {
+              "top": 1184.53,
+              "bottom": 1233.72,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 49.19
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "390x664 light sleepDark"
+          }
         }
       },
       "log": {
@@ -2737,5 +3272,124 @@
         "screenshotArtifacts": []
       }
     }
-  ]
+  ],
+  "extraRuns": [
+    {
+      "device": "iPhone 14",
+      "colorScheme": "light",
+      "lang": "en",
+      "screenshot": "after-iphone14-light-10-sleep-dark-en.png",
+      "scenes": {
+        "10-sleep-dark-en": {
+          "innerWidth": 390,
+          "innerHeight": 664,
+          "devicePixelRatio": 3,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true,
+          "tapTargets": 22,
+          "minTapHeight": {
+            "desc": "button",
+            "height": 44,
+            "width": 72.39,
+            "via": null
+          },
+          "tapTargetsNarrowerThan44": [],
+          "tapHeightOk": true,
+          "textElementsSampled": 44,
+          "minFont": {
+            "desc": "p#app-tagline.site-tagline",
+            "px": 16
+          },
+          "fontsUnder16": [],
+          "fontSamples": {
+            "label": 16,
+            "hint": 16,
+            "body": 17,
+            "storyP": 18,
+            "favMeta": 16,
+            "notice": 16,
+            "footer": 16,
+            "status": 16
+          },
+          "fontOk": true,
+          "sleepState": {
+            "bodyClass": "is-sleep-mode sleep-fading sleep-fade-end",
+            "status": "Good night — faded out. Tap the screen to wake it.",
+            "sleepButton": "Exit bedtime mode",
+            "wakeHidden": false,
+            "wakeText": "Tap to wake",
+            "overlayBg": "rgba(0, 0, 0, 0.97)"
+          },
+          "wakeLayout": {
+            "wakeVisible": true,
+            "wakeText": "Tap to wake",
+            "wakeBox": {
+              "top": 592,
+              "bottom": 640,
+              "left": 127.23,
+              "right": 262.75,
+              "width": 135.52,
+              "height": 48
+            },
+            "wakeBackground": "rgba(5, 6, 13, 0.96)",
+            "footerVisibility": "hidden",
+            "footerVisible": false,
+            "footerHidden": true,
+            "footerBox": {
+              "top": 569.31,
+              "bottom": 647.69,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 78.38
+            },
+            "statusVisible": true,
+            "statusText": "Good night — faded out. Tap the screen to wake it.",
+            "statusBox": {
+              "top": 468.94,
+              "bottom": 545.31,
+              "left": 12,
+              "right": 378,
+              "width": 366,
+              "height": 76.38
+            },
+            "footerOverlap": false,
+            "statusOverlap": false,
+            "pass": true,
+            "where": "iphone14 light 10-sleep-dark (en)"
+          }
+        }
+      },
+      "log": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "benign": [],
+        "blocked": [],
+        "screenshotArtifacts": [
+          "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ]
+      }
+    }
+  ],
+  "partialRerun": {
+    "updatedAt": "2026-12-06T13:45:37+08:00",
+    "only": [
+      "09",
+      "10"
+    ],
+    "screenshots": [
+      "iphone13-dark-09-sleep-dim.png",
+      "iphone13-dark-10-sleep-dark.png",
+      "iphone13-light-09-sleep-dim.png",
+      "iphone13-light-10-sleep-dark.png",
+      "iphone14-dark-09-sleep-dim.png",
+      "iphone14-dark-10-sleep-dark.png",
+      "iphone14-light-09-sleep-dim.png",
+      "iphone14-light-10-sleep-dark.png"
+    ],
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "screenshotCspNotices": 9,
+    "blockedNonLocalRequests": []
+  }
 }

@@ -14,6 +14,7 @@
 | Web Speech 相關無害訊息 | 0 |
 | Playwright 截圖注入 style 被 CSP 拒絕（工具副作用，非 app 錯誤） | 44 |
 | 被阻擋的非本機請求 | 無 |
+| 「輕點喚醒」不與可見頁尾／#status 重疊 | ✅（15 項） |
 
 ## 模擬說明（不是真實裝置行為）
 
@@ -32,6 +33,35 @@
 
 - 09-sleep-dim：刻意降低亮度的暗琥珀配色（正文對卡片約 6:1、次要字約 4.7:1），字級不變（≥16px）。
 - 10-sleep-dark：全暗圖層為 97% 黑，底下的文字（含 #status「晚安，已淡出…」）與「輕點喚醒」按鈕**刻意很暗，不符合一般文字對比標準**（目的是讓孩子入睡、接近熄屏）；本表只檢查橫向溢出、可點高度與字級，不檢查對比。#status 文字記在 metrics.json 的 `sleepState.status`。
+
+## 「輕點喚醒」佈局檢查（WAKE_LAYOUT_JS）
+
+- 結果：✅ 全部通過（15 項；失敗：無）。
+- 方法：取 `#btn-sleep-wake`、`.site-footer`、`#status` 的 getBoundingClientRect。頁尾可見（visibility≠hidden、display≠none、opacity≠0、面積>0）時不得與按鈕重疊；頁尾已 hidden 記為通過。可見且非空的 #status 也不得與按鈕重疊。任一項失敗時 shots.py 以非 0 結束。
+- 「(en)」那列是英文介面的全暗畫面，截圖只存在 report 的 `read-aloud/fix-wake/`，不在 11 畫面清單內。
+
+| 情境 | 按鈕可見 | 頁尾 | 與頁尾重疊 | 與 #status 重疊 | 結果 |
+|---|---|---|---|---|---|
+| iPhone 13 light · 09-sleep-dim | 否 | 可見 | 無 | 無 | ✅ |
+| iPhone 13 light · 10-sleep-dark | 是 | hidden | 無 | 無 | ✅ |
+| iPhone 13 dark · 09-sleep-dim | 否 | 可見 | 無 | 無 | ✅ |
+| iPhone 13 dark · 10-sleep-dark | 是 | hidden | 無 | 無 | ✅ |
+| iPhone 14 light · 09-sleep-dim | 否 | 可見 | 無 | 無 | ✅ |
+| iPhone 14 light · 10-sleep-dark | 是 | hidden | 無 | 無 | ✅ |
+| iPhone 14 dark · 09-sleep-dim | 否 | 可見 | 無 | 無 | ✅ |
+| iPhone 14 dark · 10-sleep-dark | 是 | hidden | 無 | 無 | ✅ |
+| 360×664 light · sleepDim | 否 | 可見 | 無 | 無 | ✅ |
+| 360×664 light · sleepDark | 是 | hidden | 無 | 無 | ✅ |
+| 375×664 light · sleepDim | 否 | 可見 | 無 | 無 | ✅ |
+| 375×664 light · sleepDark | 是 | hidden | 無 | 無 | ✅ |
+| 390×664 light · sleepDim | 否 | 可見 | 無 | 無 | ✅ |
+| 390×664 light · sleepDark | 是 | hidden | 無 | 無 | ✅ |
+| iPhone 14 light (en) · 10-sleep-dark-en | 是 | hidden | 無 | 無 | ✅ |
+
+## 部分重拍
+
+- 2026-12-06T13:45:37+08:00 以 `--only 09,10` 重拍 8 張（iphone13-dark-09-sleep-dim.png, iphone13-dark-10-sleep-dark.png, iphone13-light-09-sleep-dim.png, iphone13-light-10-sleep-dark.png, iphone14-dark-09-sleep-dim.png, iphone14-dark-10-sleep-dark.png, iphone14-light-09-sleep-dim.png, iphone14-light-10-sleep-dark.png）；其他畫面的 PNG 與紀錄沿用上次完整執行（2026-12-06T12:43:57+08:00）。
+- 重拍時 pageerror / console error：0 / 0；Playwright 截圖 CSP 副作用：9。
 
 ## 各情境
 

@@ -374,6 +374,31 @@ test('css: every sleep class is styled, text stays ≥16px, wake target ≥44px'
   assert.ok(/body\.sleep-fading \.sleep-overlay \{[^}]*cursor: pointer/.test(sleepCss), 'iOS needs cursor:pointer for taps');
 });
 
+test('css: wake button does not overlap footer text while fading / dark', () => {
+  const css = read('css/style.css');
+  const sleepCss = css.slice(css.indexOf('/* 睡前模式按鈕列'), css.indexOf('/* ---------- 提示 ---------- */'));
+  // 頁尾在淡出中與全暗時都藏起來（visibility，保留空間；不是 display: none）
+  for (const c of ['sleep-fading', 'sleep-fade-end']) {
+    const sel = new RegExp('body\\.' + c + ' \\.site-footer\\s*[,{]');
+    assert.ok(sel.test(sleepCss), `${c} hides .site-footer`);
+    const block = sleepCss.slice(sleepCss.search(sel));
+    assert.match(block.slice(0, block.indexOf('}') + 1), /visibility:\s*hidden/, c);
+  }
+  assert.ok(!/\.site-footer[^{]*\{[^}]*display:\s*none/.test(sleepCss), 'footer keeps its space (no display:none)');
+  // 「輕點喚醒」不透明深色底
+  const wake = sleepCss.slice(sleepCss.indexOf('.sleep-wake {'));
+  const wakeBlock = wake.slice(0, wake.indexOf('}'));
+  assert.ok(!/background:\s*transparent/.test(wakeBlock), 'wake background is not transparent');
+  const m = wakeBlock.match(/background(?:-color)?:\s*(?:rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)|#([0-9a-f]{6})\b)/i);
+  assert.ok(m, 'wake has an explicit background color');
+  let rgb, alpha;
+  if (m[5]) { rgb = [0, 2, 4].map((i) => parseInt(m[5].slice(i, i + 2), 16)); alpha = 1; }
+  else { rgb = [m[1], m[2], m[3]].map(Number); alpha = Number(m[4]); }
+  assert.ok(alpha >= 0.9, `wake background alpha ${alpha} ≥ 0.9`);
+  assert.ok(Math.max(...rgb) <= 32, `wake background is dark (${rgb})`);
+  assert.ok(!/body\.sleep-fade-end \.sleep-wake \{[^}]*background:\s*transparent/.test(sleepCss));
+});
+
 test('sleepmode.js uses no network, storage or DOM', () => {
   const js = read('js/sleepmode.js');
   for (const re of [/fetch\s*\(/, /XMLHttpRequest/, /localStorage/, /document\./, /innerHTML/, /https?:\/\//, /import\(/]) {

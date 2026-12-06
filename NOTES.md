@@ -392,6 +392,37 @@ off ─enable()→ dim ─onSpeechEnded()→ fading(level 1..4) ─計時→ dar
 ### 測試
 - 149 項全綠（`../bedtime-story-maker-report/read-aloud/test-output-d2.txt`；個資掃描有執行、未 skip）。
 
+## 階段 fix-wake：全暗畫面「輕點喚醒」與頁尾疊字 — ✅ 完成（2026-12-06）
+
+### 問題
+- 全暗（`body.sleep-fade-end`）時，固定在畫面底部的「輕點喚醒」（`.sleep-wake`，原本 `background: transparent`）剛好疊在頁尾（授權、原創聲明）上，兩行文字互相穿過。淺色／深色、iPhone 13／14、英文 "Tap to wake" 都一樣。修正前截圖：report `read-aloud/fix-wake/before-*.png`。
+
+### 改了什麼（只改 CSS，JS 行為不變）
+- `body.sleep-fading .site-footer, body.sleep-fade-end .site-footer { visibility: hidden; }`：淡出中按鈕就會出現，所以 fading 也藏。用 `visibility` 而不是 `display: none`，頁尾空間保留，`#status`「晚安，已淡出…」不會被擠到按鈕底下。喚醒時 app.js 會拿掉這兩個 class，頁尾自動回來。
+- `.sleep-wake` 底色改成近乎不透明的深色 `rgba(5, 6, 13, 0.96)`（淡出中與全暗都適用）；文字與邊框維持原本的低對比暗琥珀，尺寸不變（≥48px 高、16px 字）。就算按鈕底下有其他文字也不會透出來；按鈕只是一顆比全暗背景略帶藍的暗色膠囊，畫面沒有變亮。
+- 新規則都放在睡前模式區塊、`/* ---------- 提示 ---------- */` 之前（既有 CSS 切片測試涵蓋得到）。
+
+### 測試
+- `tests/sleepmode.test.js` 新增「css: wake button does not overlap footer text while fading / dark」：檢查 `body.sleep-fading`／`body.sleep-fade-end` 的 `.site-footer` 為 `visibility: hidden`、睡前區塊沒有對頁尾用 `display: none`、`.sleep-wake` 不是 `transparent`，底色 alpha ≥ 0.9 且 RGB 各 ≤ 32。用舊 CSS 跑會失敗（已確認）。
+- `BSM_PRIVATE_BANNED=… npm test`：150 項，150 通過，0 skipped（私人名單掃描有實際執行）。輸出：report `read-aloud/test-output-fix-wake.txt`。
+
+### `tools/shots.py`
+- 新增 `WAKE_LAYOUT_JS` 佈局檢查，寫進 09-sleep-dim、10-sleep-dark 與 360／375／390 寬的 sleepDim／sleepDark 的 `wakeLayout`：取 `#btn-sleep-wake`、`.site-footer`、`#status` 的 getBoundingClientRect；頁尾可見（visibility≠hidden、display≠none、opacity≠0、面積>0）時不得與按鈕重疊，頁尾已 hidden 記為通過並記下 `footerHidden`；可見且非空的 `#status` 也不得與按鈕重疊。任一項失敗 → 寫完 metrics 後以 exit 1 結束。METRICS.md 加了這張表。
+- 用舊 CSS 實跑驗證：4 張 10-sleep-dark 都判定與頁尾重疊並 exit 1；360–390 寬（未捲到 #status）在那次沒有判定重疊，但按鈕仍是透明底。
+- 新增 `--only 09,10`：只重拍指定畫面，**不清除任何檔案**，各輸出目錄的 metrics.json／METRICS.md 以既有內容為底，只替換 09／10 與寬度情境的睡前畫面紀錄，並加「部分重拍」說明（時間、張數、該次 console／pageerror）。不加 `--only` 時行為和以前一樣。
+- 新增 `--en-dark-out PATH`：另拍一張英文介面的全暗畫面（iPhone 14 淺色），不列入 11 畫面清單；紀錄放在 metrics 的 `extraRuns`。
+- 本次執行：`venv-tools/bin/python tools/shots.py --only 09,10 --en-dark-out …/fix-wake/after-iphone14-light-10-sleep-dark-en.png`，exit 0；佈局檢查 15 項全部通過（全暗的情境頁尾都是 hidden，按鈕與 #status 都沒有重疊）；pageerror／console error 0／0；沒有被阻擋的非本機請求。
+
+### 截圖
+- 只覆蓋 09-sleep-dim、10-sleep-dark（iPhone 13／14 × 淺色／深色，8 張）到 `docs/screenshots/`、report `shots/`、report `read-aloud/shots/`。三個目錄的 01–08、11 已用 md5 比對確認沒有變動，每個目錄仍是 46 個檔案。
+- 修正後 8 張另存 report `read-aloud/fix-wake/after-*.png`，英文全暗畫面 `after-iphone14-light-10-sleep-dark-en.png` 只放在那裡；`before-*` 沒動。
+
+### 目測（after 的 10-sleep-dark：iPhone 14 淺色、iPhone 13 深色、iPhone 14 英文）
+- 底部只剩「輕點喚醒」／"Tap to wake"，頁尾的授權與原創聲明在全暗時看不到，沒有疊字。
+- 「晚安，已淡出。輕點螢幕就能喚醒。」（英文是兩行的 "Good night — faded out. Tap the screen to wake it."）在按鈕上方，與按鈕之間有明顯間距，沒有重疊。
+- 整體亮度和修正前差不多：按鈕是比 97% 黑背景略帶藍的暗色膠囊，文字和邊框仍然很暗，沒有變亮。
+- 09-sleep-dim 時按鈕不出現、頁尾照常可見，和以前一樣。
+
 ## 功能分支 feat/read-aloud-20261206 總覽
 
 ### 公開 repo 注意

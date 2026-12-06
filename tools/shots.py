@@ -15,6 +15,10 @@
   讓「唸完 → 25 秒淡出 → 全暗」不必真的等；CSS transition 仍以真實時間跑完（另等 7 秒）。
 - 背景聲音面板只展開、改選單，不按播放（headless 沒有音訊裝置，也不建立 AudioContext）。
 - 只刪除本腳本自己產生的檔案（iphone1x-*-NN-*.png、metrics.json、METRICS.md），再重拍。
+- `--only 09,10`：只重拍指定畫面，**不清除任何檔案**；其他畫面的 PNG 不動，metrics.json／METRICS.md
+  以各輸出目錄既有的檔案為底，只替換指定畫面（與寬度情境的睡前畫面）的紀錄。
+- `--en-dark-out PATH`：另拍一張英文介面的全暗畫面（iPhone 14 淺色）到 PATH，不列入 11 畫面清單。
+- 「輕點喚醒」佈局檢查（WAKE_LAYOUT_JS）：按鈕不得與可見的頁尾或 #status 重疊；失敗時以非 0 結束。
 """
 import argparse
 import datetime
@@ -172,6 +176,49 @@ METRICS_JS = r"""
   };
 }
 """
+
+
+# 「輕點喚醒」與頁尾／狀態列的佈局檢查：按鈕可見時，不得與可見的 .site-footer 或可見且非空的 #status 重疊。
+WAKE_LAYOUT_JS = r"""
+() => {
+  const box = (el) => { const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top * 100) / 100, bottom: Math.round(r.bottom * 100) / 100,
+             left: Math.round(r.left * 100) / 100, right: Math.round(r.right * 100) / 100,
+             width: Math.round(r.width * 100) / 100, height: Math.round(r.height * 100) / 100 }; };
+  const visible = (el) => {
+    if (!el || el.closest('[hidden]')) return false;
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) !== 0 && r.width * r.height > 0;
+  };
+  const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const wake = document.getElementById('btn-sleep-wake');
+  const footer = document.querySelector('.site-footer');
+  const status = document.getElementById('status');
+  const wakeVisible = visible(wake);
+  const footerVisible = visible(footer);
+  const statusVisible = visible(status) && status.textContent.trim() !== '';
+  const wb = box(wake), fb = box(footer), sb = box(status);
+  const footerOverlap = wakeVisible && footerVisible && overlap(wb, fb);
+  const statusOverlap = wakeVisible && statusVisible && overlap(wb, sb);
+  return {
+    wakeVisible, wakeText: wake.textContent, wakeBox: wb,
+    wakeBackground: getComputedStyle(wake).backgroundColor,
+    footerVisibility: getComputedStyle(footer).visibility, footerVisible, footerHidden: !footerVisible, footerBox: fb,
+    statusVisible, statusText: status.textContent, statusBox: sb,
+    footerOverlap, statusOverlap,
+    pass: !footerOverlap && !statusOverlap,
+  };
+}
+"""
+
+
+def check_wake_layout(page, where):
+    r = page.evaluate(WAKE_LAYOUT_JS)
+    r['where'] = where
+    flag = 'ok' if r['pass'] else 'FAIL'
+    print(f"wake layout {flag}: {where} wakeVisible={r['wakeVisible']} footerHidden={r['footerHidden']} "
+          f"footerOverlap={r['footerOverlap']} statusOverlap={r['statusOverlap']}", file=sys.stderr)
+    return r
 
 
 def new_context(browser, device_name, scheme, viewport=None):
@@ -368,7 +415,7 @@ def enter_sleep_dark(page):
     return st
 
 
-def run_device(browser, base, key, device_name, scheme, out, shots):
+def run_device(browser, base, key, device_name, scheme, out, shots, only=None):
     log = {'pageErrors': [], 'consoleErrors': [], 'benign': [], 'blocked': [], 'screenshotArtifacts': []}
     ctx = new_context(browser, device_name, scheme)
     page = new_page(ctx, log)
@@ -378,6 +425,8 @@ def run_device(browser, base, key, device_name, scheme, out, shots):
     metrics = {}
 
     def shot(num, name):
+        if only and num not in only:
+            return  # --only：其他畫面不拍、不覆蓋
         fn = f'{key}-{scheme}-{num}-{name}.png'
         # Playwright 在 WebKit 截圖時會注入自己的 <style>，被頁面 CSP（style-src 'self'）拒絕而產生一則
         # console error。只把「截圖期間」出現的這類訊息歸為工具副作用，其餘仍算錯誤。
@@ -468,6 +517,7 @@ def run_device(browser, base, key, device_name, scheme, out, shots):
     scroll_to(page, '#btn-sleep-mode', 'center')
     metrics['09-sleep-dim'] = page.evaluate(METRICS_JS)
     metrics['09-sleep-dim']['sleepState'] = st
+    metrics['09-sleep-dim']['wakeLayout'] = check_wake_layout(page, f'{key} {scheme} 09-sleep-dim')
     shot('09', 'sleep-dim')
 
     # 10 睡前模式淡出到全暗（【模擬】假語音 + 快轉計時器）
@@ -476,6 +526,7 @@ def run_device(browser, base, key, device_name, scheme, out, shots):
     metrics['10-sleep-dark'] = page.evaluate(METRICS_JS)
     metrics['10-sleep-dark']['sleepState'] = st
     metrics['10-sleep-dark']['simulated'] = 'fake speechSynthesis + page.clock.run_for fast-forward'
+    metrics['10-sleep-dark']['wakeLayout'] = check_wake_layout(page, f'{key} {scheme} 10-sleep-dark')
     shot('10', 'sleep-dark')
 
     ctx.close()
@@ -506,11 +557,57 @@ def run_width(browser, base, width, scheme='light'):
     m['ambientPanel'] = page.evaluate(METRICS_JS)
     enter_sleep_dim(page)
     m['sleepDim'] = page.evaluate(METRICS_JS)
+    m['sleepDim']['wakeLayout'] = check_wake_layout(page, f'{width}x{EXTRA_HEIGHT} {scheme} sleepDim')
     enter_sleep_dark(page)
     m['sleepDark'] = page.evaluate(METRICS_JS)
+    m['sleepDark']['wakeLayout'] = check_wake_layout(page, f'{width}x{EXTRA_HEIGHT} {scheme} sleepDark')
     ctx.close()
     return {'viewport': {'width': width, 'height': EXTRA_HEIGHT}, 'baseDevice': 'iPhone 13', 'colorScheme': scheme,
             'scenes': m, 'log': log}
+
+
+def run_en_dark(browser, base, path, scheme='light'):
+    """英文介面的全暗畫面（iPhone 14）：只存到 path，不列入 11 畫面清單。"""
+    log = {'pageErrors': [], 'consoleErrors': [], 'benign': [], 'blocked': [], 'screenshotArtifacts': []}
+    ctx = new_context(browser, 'iPhone 14', scheme)
+    page = new_page(ctx, log)
+    page.goto(base + '/index.html')
+    wait_ready(page)
+    set_lang(page, 'en')
+    generate_story(page)
+    page.click('#btn-favorite')
+    page.wait_for_selector('#fav-list li.fav-item')
+    blur(page)
+    enter_sleep_dim(page)
+    st = enter_sleep_dark(page)
+    scroll_to(page, '#status', 'center')
+    m = page.evaluate(METRICS_JS)
+    m['sleepState'] = st
+    m['wakeLayout'] = check_wake_layout(page, f'iphone14 {scheme} 10-sleep-dark (en)')
+    assert m['wakeLayout']['wakeText'] == 'Tap to wake', m['wakeLayout']['wakeText']
+    before = len(log['consoleErrors'])
+    page.screenshot(path=path)
+    page.wait_for_timeout(100)
+    new = log['consoleErrors'][before:]
+    del log['consoleErrors'][before:]
+    for msg in new:
+        (log['screenshotArtifacts'] if 'Refused to apply a stylesheet' in msg else log['consoleErrors']).append(msg)
+    ctx.close()
+    return {'device': 'iPhone 14', 'colorScheme': scheme, 'lang': 'en', 'screenshot': os.path.basename(path),
+            'scenes': {'10-sleep-dark-en': m}, 'log': log}
+
+
+def wake_summary(runs):
+    checks, fails = 0, []
+    for r in runs:
+        label = (r.get('device') or f"{r['viewport']['width']}×{r['viewport']['height']}") + ' ' + r['colorScheme']
+        for name, sc in r['scenes'].items():
+            if 'wakeLayout' not in sc:
+                continue
+            checks += 1
+            if not sc['wakeLayout']['pass']:
+                fails.append(f'{label} · {name}')
+    return {'wakeLayoutChecks': checks, 'wakeLayoutFailures': fails, 'allWakeLayoutOk': not fails}
 
 
 def summarize(runs):
@@ -531,6 +628,7 @@ def summarize(runs):
         'benignSpeechMessages': sum(len(r['log']['benign']) for r in runs),
         'playwrightScreenshotCspNotices': sum(len(r['log']['screenshotArtifacts']) for r in runs),
         'blockedNonLocalRequests': sorted({u for r in runs for u in r['log']['blocked']}),
+        **wake_summary(runs),
     }
 
 
@@ -561,6 +659,7 @@ def write_md(path, data):
         f"| Web Speech 相關無害訊息 | {s['benignSpeechMessages']} |",
         f"| Playwright 截圖注入 style 被 CSP 拒絕（工具副作用，非 app 錯誤） | {s['playwrightScreenshotCspNotices']} |",
         f"| 被阻擋的非本機請求 | {', '.join(s['blockedNonLocalRequests']) or '無'} |",
+        f"| 「輕點喚醒」不與可見頁尾／#status 重疊 | {'✅' if s.get('allWakeLayoutOk') else '❌'}（{s.get('wakeLayoutChecks', 0)} 項） |",
         '', '## 模擬說明（不是真實裝置行為）', '',
     ] + [f'- {v}' for v in data['simulations'].values()] + [
         '', '## console 訊息分類', '',
@@ -574,8 +673,33 @@ def write_md(path, data):
         '- 10-sleep-dark：全暗圖層為 97% 黑，底下的文字（含 #status「晚安，已淡出…」）與「輕點喚醒」按鈕'
         '**刻意很暗，不符合一般文字對比標準**（目的是讓孩子入睡、接近熄屏）；本表只檢查橫向溢出、可點高度與字級，不檢查對比。'
         '#status 文字記在 metrics.json 的 `sleepState.status`。',
-        '', '## 各情境', '', '| 情境 | innerWidth | scrollWidth | 最小高度 | 最小字級 |', '|---|---|---|---|---|',
+        '', '## 「輕點喚醒」佈局檢查（WAKE_LAYOUT_JS）', '',
+        f"- 結果：{'✅ 全部通過' if s.get('allWakeLayoutOk') else '❌ 有失敗'}（{s.get('wakeLayoutChecks', 0)} 項；"
+        f"失敗：{', '.join(s.get('wakeLayoutFailures') or []) or '無'}）。",
+        '- 方法：取 `#btn-sleep-wake`、`.site-footer`、`#status` 的 getBoundingClientRect。頁尾可見（visibility≠hidden、'
+        'display≠none、opacity≠0、面積>0）時不得與按鈕重疊；頁尾已 hidden 記為通過。可見且非空的 #status 也不得與按鈕重疊。'
+        '任一項失敗時 shots.py 以非 0 結束。',
+        '- 「(en)」那列是英文介面的全暗畫面，截圖只存在 report 的 `read-aloud/fix-wake/`，不在 11 畫面清單內。',
+        '', '| 情境 | 按鈕可見 | 頁尾 | 與頁尾重疊 | 與 #status 重疊 | 結果 |', '|---|---|---|---|---|---|',
     ]
+    for r in data['runs'] + data.get('extraRuns', []):
+        label = (r.get('device') or f"{r['viewport']['width']}×{r['viewport']['height']}") + ' ' + r['colorScheme']
+        if r.get('lang') == 'en':
+            label += ' (en)'
+        for name, m in r['scenes'].items():
+            w = m.get('wakeLayout')
+            if w:
+                lines.append(f"| {label} · {name} | {'是' if w['wakeVisible'] else '否'} | "
+                             f"{'hidden' if w['footerHidden'] else '可見'} | {'❌' if w['footerOverlap'] else '無'} | "
+                             f"{'❌' if w['statusOverlap'] else '無'} | {'✅' if w['pass'] else '❌'} |")
+    if data.get('partialRerun'):
+        pr = data['partialRerun']
+        lines += ['', '## 部分重拍', '',
+                  f"- {pr['updatedAt']} 以 `--only {','.join(pr['only'])}` 重拍 {len(pr['screenshots'])} 張"
+                  f"（{', '.join(pr['screenshots'])}）；其他畫面的 PNG 與紀錄沿用上次完整執行（{data['generatedAt']}）。",
+                  f"- 重拍時 pageerror / console error：{pr['pageErrors']} / {pr['consoleErrors']}；"
+                  f"Playwright 截圖 CSP 副作用：{pr['screenshotCspNotices']}。"]
+    lines += ['', '## 各情境', '', '| 情境 | innerWidth | scrollWidth | 最小高度 | 最小字級 |', '|---|---|---|---|---|']
     for r in data['runs']:
         label = (r.get('device') or f"{r['viewport']['width']}×{r['viewport']['height']}") + ' ' + r['colorScheme']
         for name, m in r['scenes'].items():
@@ -596,19 +720,61 @@ def clean_generated(d):
     print(f'cleaned {removed} generated files in {d}', file=sys.stderr)
 
 
+def merge_partial(old, data, only):
+    """--only：以某輸出目錄既有的 metrics.json 為底，只替換重拍畫面與寬度情境的睡前畫面紀錄。"""
+    merged = dict(old)
+    runs = [dict(r, scenes=dict(r['scenes'])) for r in old['runs']]
+    for nr in data['runs']:
+        for r in runs:
+            same = (nr.get('device') and r.get('device') == nr['device'] and r['colorScheme'] == nr['colorScheme']) or \
+                   (nr.get('viewport') and r.get('viewport') == nr['viewport'] and r['colorScheme'] == nr['colorScheme'])
+            if not same:
+                continue
+            for name, sc in nr['scenes'].items():
+                if name[:2] in only or name in ('sleepDim', 'sleepDark'):
+                    r['scenes'][name] = sc
+    merged['runs'] = runs
+    merged['extraRuns'] = data.get('extraRuns', [])
+    merged['simulations'] = data['simulations']
+    merged['webkitVersion'] = data['webkitVersion']
+    merged['playwrightVersion'] = data['playwrightVersion']
+    merged['summary'] = {**summarize(runs), **wake_summary(runs + merged['extraRuns'])}
+    new_logs = [r['log'] for r in data['runs'] + data.get('extraRuns', [])]
+    merged['partialRerun'] = {
+        'updatedAt': data['generatedAt'], 'only': sorted(only), 'screenshots': data['screenshots'],
+        'pageErrors': sum(len(l['pageErrors']) for l in new_logs),
+        'consoleErrors': sum(len(l['consoleErrors']) for l in new_logs),
+        'screenshotCspNotices': sum(len(l['screenshotArtifacts']) for l in new_logs),
+        'blockedNonLocalRequests': sorted({u for l in new_logs for u in l['blocked']}),
+    }
+    return merged
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', action='append', help='output dir (repeatable); default: report/shots + docs/screenshots')
+    ap.add_argument('--only', help='comma-separated scene numbers to re-shoot (e.g. 09,10); no files are deleted, '
+                                   'existing metrics.json in each output dir is updated in place')
+    ap.add_argument('--en-dark-out', help='also save an English-UI sleep-dark screenshot (iPhone 14 light) to this path')
     args = ap.parse_args()
     outs = args.out or DEFAULT_OUTS
+    only = {n.strip().zfill(2) for n in args.only.split(',')} if args.only else None
+    olds = {}
     for o in outs:
         os.makedirs(o, exist_ok=True)
-        clean_generated(o)
+        if only:
+            mp = os.path.join(o, 'metrics.json')
+            if not os.path.exists(mp):
+                sys.exit(f'--only needs an existing metrics.json in {o}')
+            with open(mp, encoding='utf-8') as f:
+                olds[o] = json.load(f)
+        else:
+            clean_generated(o)
     primary = outs[0]
 
     httpd = start_server()
     base = f'http://127.0.0.1:{httpd.server_address[1]}'
-    shots, runs = [], []
+    shots, runs, extra = [], [], []
     try:
         with sync_playwright() as p:
             global DEVICE_TABLE
@@ -617,10 +783,12 @@ def main():
             try:
                 for key, dev in DEVICES:
                     for scheme in SCHEMES:
-                        runs.append(run_device(browser, base, key, dev, scheme, primary, shots))
+                        runs.append(run_device(browser, base, key, dev, scheme, primary, shots, only))
                         print(f'done {key} {scheme}', file=sys.stderr)
                 for w in EXTRA_WIDTHS:
                     runs.append(run_width(browser, base, w))
+                if args.en_dark_out:
+                    extra.append(run_en_dark(browser, base, args.en_dark_out))
                 version = browser.version
             finally:
                 browser.close()
@@ -636,16 +804,35 @@ def main():
         'playwrightVersion': pkg_version('playwright'),
         'screenshots': sorted(shots),
         'simulations': SIMULATIONS,
-        'summary': summarize(runs),
+        'summary': {**summarize(runs), **wake_summary(runs + extra)},
         'runs': runs,
+        'extraRuns': extra,
     }
-    with open(os.path.join(primary, 'metrics.json'), 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    write_md(os.path.join(primary, 'METRICS.md'), data)
-    for o in outs[1:]:
-        for fn in shots + ['metrics.json', 'METRICS.md']:
-            shutil.copy2(os.path.join(primary, fn), os.path.join(o, fn))
-    print(json.dumps(data['summary'], ensure_ascii=False, indent=2))
+    if only:
+        # 每個輸出目錄各自以既有紀錄為底合併；PNG 只複製重拍的那幾張
+        for o in outs:
+            merged = merge_partial(olds[o], data, only)
+            with open(os.path.join(o, 'metrics.json'), 'w', encoding='utf-8') as f:
+                json.dump(merged, f, ensure_ascii=False, indent=2)
+            write_md(os.path.join(o, 'METRICS.md'), merged)
+            if o != primary:
+                for fn in shots:
+                    shutil.copy2(os.path.join(primary, fn), os.path.join(o, fn))
+        summary = merged['summary']
+    else:
+        with open(os.path.join(primary, 'metrics.json'), 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        write_md(os.path.join(primary, 'METRICS.md'), data)
+        for o in outs[1:]:
+            for fn in shots + ['metrics.json', 'METRICS.md']:
+                shutil.copy2(os.path.join(primary, fn), os.path.join(o, fn))
+        summary = data['summary']
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    # 本次執行的佈局檢查失敗就以非 0 結束，不默默通過
+    this_run = wake_summary(runs + extra)
+    if not this_run['allWakeLayoutOk']:
+        print('wake layout check FAILED: ' + ', '.join(this_run['wakeLayoutFailures']), file=sys.stderr)
+        sys.exit(1)
 
 
 DEVICE_TABLE = {}
